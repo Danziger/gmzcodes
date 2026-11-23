@@ -12,6 +12,7 @@ Personal site, shared libraries, and tooling — powered by [Nx](https://nx.dev)
 pnpm install
 pnpm dev          # nx dev gmzcodes
 pnpm build        # nx build gmzcodes
+pnpm lint         # oxlint, then eslint
 pnpm test         # nx run-many -t test
 pnpm deploy       # build + gh-pages
 ```
@@ -79,7 +80,7 @@ CI can run `nx release publish` with an `NPM_TOKEN` secret on tag push or manual
 ```bash
 nx graph
 nx affected -t build
-nx run-many -t lint
+pnpm lint
 nx build corre
 nx dev gmzcodes
 ```

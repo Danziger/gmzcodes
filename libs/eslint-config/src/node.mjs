@@ -1,6 +1,7 @@
-import base, { sharedRules } from './base.mjs';
-import importPlugin from 'eslint-plugin-import';
+import { importX } from 'eslint-plugin-import-x';
 import globals from 'globals';
+
+import base, { sharedRules } from './base.mjs';
 
 export default [
   ...base,
@@ -12,7 +13,7 @@ export default [
         ...globals.node,
       },
     },
-    plugins: { import: importPlugin },
+    plugins: { 'import-x': importX },
     rules: sharedRules,
   },
 ];

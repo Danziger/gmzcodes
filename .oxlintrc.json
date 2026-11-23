@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./node_modules/@gmzcodes/eslint-config/oxlint/next.json"],
+  "ignorePatterns": [
+    ".next/**",
+    "out/**",
+    "dist/**",
+    "old/**",
+    "coverage/**",
+    "next-env.d.ts"
+  ]
+}

@@ -1,0 +1,93 @@
+import { filenamePlugin } from './filename.mjs';
+
+const CODE = '**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}';
+
+const domainPatterns = [
+  {
+    group: ['@/components', '@/components/**'],
+    message: 'domain/ does not import components/. Assemble copy in domain/i18n/locale from **/t/**.',
+  },
+  {
+    group: ['@/app', '@/app/**'],
+    message: 'domain/ does not import app/.',
+  },
+];
+
+const localePatterns = [
+  {
+    regex: '^@/components/(?!.*\\/t\\/).+',
+    message: 'domain/i18n/locale only imports components translations under **/t/**.',
+  },
+  {
+    group: ['@/app', '@/app/**'],
+    message: 'domain/ does not import app/.',
+  },
+];
+
+const pagesPatterns = [
+  {
+    group: ['@/components/pages', '@/components/pages/**'],
+    message: 'components/common does not import components/pages.',
+  },
+];
+
+const repositoryPatterns = [
+  {
+    regex: '(^|/)[^/]+\\.repository(\\.[a-zA-Z0-9]+)?$',
+    message: 'Components read stores. A store, service, or handlers file is what imports a repository.',
+  },
+];
+
+const layout = [
+  {
+    files: [`**/components/${ CODE }`, `**/domain/${ CODE }`],
+    plugins: { layout: filenamePlugin },
+    rules: {
+      'layout/filename': 'warn',
+    },
+  },
+  {
+    files: [`**/domain/${ CODE }`],
+    ignores: ['**/domain/i18n/locale/**'],
+    rules: {
+      'no-restricted-imports': ['warn', { patterns: domainPatterns }],
+    },
+  },
+  {
+    files: [`**/domain/i18n/locale/${ CODE }`],
+    rules: {
+      'no-restricted-imports': ['warn', { patterns: localePatterns }],
+    },
+  },
+  {
+    files: [`**/components/${ CODE }`],
+    ignores: [
+      '**/components/common/**',
+      '**/*.store.ts',
+      '**/*.service.ts',
+      '**/*.handlers.ts',
+    ],
+    rules: {
+      'no-restricted-imports': ['warn', { patterns: repositoryPatterns }],
+    },
+  },
+  {
+    files: [`**/components/common/${ CODE }`],
+    ignores: ['**/*.store.ts', '**/*.service.ts', '**/*.handlers.ts'],
+    rules: {
+      'no-restricted-imports': ['warn', { patterns: [...pagesPatterns, ...repositoryPatterns] }],
+    },
+  },
+  {
+    files: [
+      '**/components/common/**/*.store.ts',
+      '**/components/common/**/*.service.ts',
+      '**/components/common/**/*.handlers.ts',
+    ],
+    rules: {
+      'no-restricted-imports': ['warn', { patterns: pagesPatterns }],
+    },
+  },
+];
+
+export default layout;

@@ -1,11 +1,10 @@
 import js from '@eslint/js';
-import importPlugin from 'eslint-plugin-import';
-import globals from 'globals';
+import { importX } from 'eslint-plugin-import-x';
 
 const sharedRules = {
   'no-use-before-define': 'off',
-  'import/prefer-default-export': 'off',
-  'import/order': [
+  'import-x/prefer-default-export': 'off',
+  'import-x/order': [
     'error',
     {
       groups: ['builtin', 'external', 'parent', 'sibling', 'index'],
@@ -38,7 +37,7 @@ const sharedRules = {
 export default [
   js.configs.recommended,
   {
-    plugins: { import: importPlugin },
+    plugins: { 'import-x': importX },
     rules: sharedRules,
   },
 ];

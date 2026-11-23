@@ -2,7 +2,8 @@
 .vscode/
 node_modules/
 dist/
-.astro/
+out/
+.next/
 .nx/cache
 *.tsbuildinfo
 coverage/

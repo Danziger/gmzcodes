@@ -17,23 +17,27 @@
     "dev": "nx dev gmzcodes",
     "build": "nx build gmzcodes",
     "preview": "nx preview gmzcodes",
-    "lint": "nx run-many -t lint",
+    "lint": "oxlint && eslint .",
+    "lint:fix": "oxlint --fix && eslint . --fix",
     "test": "nx run-many -t test",
-    "deploy": "nx build gmzcodes && gh-pages -d apps/gmzcodes/dist",
+    "deploy": "nx build gmzcodes && gh-pages -d apps/gmzcodes/out",
     "release": "nx release",
     "release:dry-run": "nx release --dry-run"
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.23.4",
     "pnpm": ">=10.30.0"
   },
   "devDependencies": {
-    "@geekvetica/nx-astro": "^1.0.4",
-    "@nx/js": "23.0.1",
-    "@nx/vite": "23.0.1",
-    "@nx/workspace": "23.0.1",
+    "@gmzcodes/eslint-config": "workspace:*",
+    "@nx/js": "24.0.6",
+    "@nx/vite": "24.0.6",
+    "@nx/workspace": "24.0.6",
+    "eslint": "^10.15.0",
+    "eslint-plugin-oxlint": "^1.94.0",
     "gh-pages": "^6.3.0",
-    "nx": "23.0.1",
-    "typescript": "^5.8.3"
+    "nx": "24.0.6",
+    "oxlint": "^1.94.0",
+    "typescript": "^6.0.3"
   }
 }

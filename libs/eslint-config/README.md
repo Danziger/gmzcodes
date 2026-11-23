@@ -1,65 +1,152 @@
 # @gmzcodes/eslint-config
 
-Shared ESLint flat configs, Stylelint preset, and EditorConfig template for Astro, Next.js, React, Node, and plain JS/TS projects.
+Shared ESLint and oxlint presets for three kinds of repo: Next.js, Vite + React + TypeScript, and plain TypeScript.
+
+Oxlint runs first and owns correctness. ESLint owns style and `import-x/order`. Do not enable the same rule in both. `eslint-plugin-oxlint` must be last in the ESLint config so it turns off the rules oxlint already runs.
+
+Oxlint resolves `extends` as a file path. Point it at the installed JSON file, not the package export name.
 
 ## Install
 
 ```bash
-pnpm add -D @gmzcodes/eslint-config eslint
+pnpm add -D @gmzcodes/eslint-config eslint oxlint eslint-plugin-oxlint
 ```
 
-For TypeScript projects, also install `typescript-eslint`. For framework-specific configs, install the matching optional peer:
+Scripts:
 
-| Config | Extra install |
-|--------|---------------|
-| `astro` | `eslint-plugin-astro` |
-| `next` | `eslint-config-next` |
-| `react` | `react`, `react-dom` |
+```json
+{
+  "scripts": {
+    "lint": "oxlint && eslint .",
+    "lint:fix": "oxlint --fix && eslint . --fix"
+  }
+}
+```
 
-## ESLint
+Do not install `eslint-config-next`. Next.js correctness rules are in the oxlint `next` preset.
 
-Create `eslint.config.mjs` in your project:
+## Next.js
+
+`.oxlintrc.json`:
+
+```json
+{
+  "extends": ["./node_modules/@gmzcodes/eslint-config/oxlint/next.json"],
+  "ignorePatterns": [".next/**", "out/**", "dist/**", "next-env.d.ts"]
+}
+```
+
+`eslint.config.mjs`:
 
 ```js
-// Astro
-import astro from '@gmzcodes/eslint-config/astro';
-export default astro;
-
-// Next.js
 import next from '@gmzcodes/eslint-config/next';
-export default next;
-
-// React (non-Next)
-import react from '@gmzcodes/eslint-config/react';
-export default react;
-
-// Node
-import node from '@gmzcodes/eslint-config/node';
-export default node;
-
-// Browser JS/TS
-import browser from '@gmzcodes/eslint-config/browser';
-export default browser;
-
-// Base only (extend manually)
-import base from '@gmzcodes/eslint-config/base';
-export default base;
-```
-
-### Composing / overriding
-
-```js
-import astro from '@gmzcodes/eslint-config/astro';
+import oxlint from 'eslint-plugin-oxlint';
 
 export default [
-  ...astro,
+  ...next,
+  ...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
+];
+```
+
+`next` includes the React and TypeScript oxlint rules, plus the Next.js plugin. The ESLint preset adds browser and Node globals.
+
+## Vite + React + TypeScript
+
+`.oxlintrc.json`:
+
+```json
+{
+  "extends": ["./node_modules/@gmzcodes/eslint-config/oxlint/react.json"],
+  "ignorePatterns": ["dist/**", "coverage/**"]
+}
+```
+
+`eslint.config.mjs`:
+
+```js
+import react from '@gmzcodes/eslint-config/react';
+import oxlint from 'eslint-plugin-oxlint';
+
+export default [
+  ...react,
+  ...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
+];
+```
+
+`react` is the TypeScript preset plus React and jsx-a11y. The ESLint preset uses browser globals. There are no Next.js rules.
+
+## Plain TypeScript
+
+`.oxlintrc.json`:
+
+```json
+{
+  "extends": ["./node_modules/@gmzcodes/eslint-config/oxlint/typescript.json"],
+  "ignorePatterns": ["dist/**", "coverage/**"]
+}
+```
+
+`eslint.config.mjs`:
+
+```js
+import typescript from '@gmzcodes/eslint-config/typescript';
+import oxlint from 'eslint-plugin-oxlint';
+
+export default [
+  ...typescript,
+  ...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
+];
+```
+
+`typescript` extends `node`. It adds TypeScript correctness and does not include React or Next.js.
+
+## Shared layers
+
+ESLint (`src/`) and oxlint (`oxlint/`) use the same preset names:
+
+| Preset | Extends | What it adds |
+|--------|---------|----------------|
+| `base` | — | Shared rules, no environment |
+| `node` | `base` | Node globals |
+| `browser` | `base` | Browser globals |
+| `typescript` | `node` | TypeScript correctness on oxlint. The ESLint file re-exports `node`. |
+| `react` | `browser` on ESLint, `typescript` on oxlint | Browser environment, plus React and jsx-a11y on oxlint. ESLint warns on unit file names and layer imports. |
+| `next` | `react` | Node and browser globals, plus the Next.js plugin on oxlint. ESLint warns on unit file names and layer imports. |
+
+To add a project rule, append it after the preset and before `eslint-plugin-oxlint`:
+
+```js
+import typescript from '@gmzcodes/eslint-config/typescript';
+import oxlint from 'eslint-plugin-oxlint';
+
+export default [
+  ...typescript,
   {
     rules: {
       'no-console': 'warn',
     },
   },
+  ...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
 ];
 ```
+
+## Architecture
+
+File layout, suffixes, and import boundaries live in [`ARCHITECTURE.md`](ARCHITECTURE.md). The package export is `@gmzcodes/eslint-config/architecture`. On disk, after install:
+
+```text
+node_modules/@gmzcodes/eslint-config/ARCHITECTURE.md
+```
+
+The React and Next ESLint presets warn on those rules. They match no files until `components/` or `domain/` exists. The plain TypeScript preset does not include them.
+
+A consuming repo's root `AGENTS.md` starts with this line. Product-specific notes stay after it, in that repo:
+
+```md
+Follow `node_modules/@gmzcodes/eslint-config/ARCHITECTURE.md`.
+```
+
+Cursor reads that root file. It does not open markdown inside `node_modules` on its own.
 
 ## Stylelint
 
@@ -67,44 +154,53 @@ export default [
 pnpm add -D stylelint stylelint-config-standard-scss
 ```
 
-```json
-{
-  "scripts": {
-    "stylelint": "stylelint \"src/**/*.{css,scss}\""
-  }
-}
-```
-
-Point Stylelint at the shared config:
-
 ```js
 // stylelint.config.mjs
 export { default } from '@gmzcodes/eslint-config/stylelint';
 ```
 
-Or copy the rules file:
-
-```bash
-cp node_modules/@gmzcodes/eslint-config/stylelint.config.mjs .
-```
-
 ## EditorConfig
 
-Copy the canonical template into your project root:
+The package ships `.editorconfig`: LF, UTF-8, 2-space indent, single quotes, a final newline, and trailing whitespace trimmed. Markdown turns off the line-length limit and keeps trailing double spaces.
+
+Copy it to the project root. Editors pick it up automatically. In a monorepo, copy it once at the root.
 
 ```bash
-cp node_modules/@gmzcodes/eslint-config/editorconfig .editorconfig
+cp node_modules/@gmzcodes/eslint-config/.editorconfig .editorconfig
 ```
-
-Most editors pick up `.editorconfig` automatically. For monorepo packages, copy once at the repo root.
 
 ## Publishing
 
+This package is public on npm as `@gmzcodes/eslint-config`. Inside this monorepo, consumers use `"@gmzcodes/eslint-config": "workspace:*"` and do not need a publish. Outside repos install from npm after a release.
+
+Versioning is independent per lib (`nx.json` → `release.projectsRelationship: independent`) and driven by conventional commits.
+
+From the monorepo root:
+
 ```bash
-# From monorepo root
+# Log in once for the @gmzcodes scope
+npm login
+
+# Preview the version bump and changelog (no publish)
 nx release --projects=eslint-config --dry-run
+
+# Bump version, write changelogs, create the git tag
+nx release --projects=eslint-config
+
+# Publish the new version to npm
 nx release publish --projects=eslint-config
 ```
+
+Or from root scripts:
+
+```bash
+pnpm release:dry-run
+pnpm release
+```
+
+Those run Nx Release for every changed publishable lib under `libs/*`. To ship only this package, pass `--projects=eslint-config` as above.
+
+CI can run `nx release publish --projects=eslint-config` with an `NPM_TOKEN` secret (npm Automation or Publish token for `@gmzcodes`) on tag push or manual dispatch.
 
 ## License
 

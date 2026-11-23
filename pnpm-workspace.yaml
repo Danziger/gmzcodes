@@ -2,7 +2,18 @@ packages:
   - apps/*
   - libs/*
 
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  esbuild: true
+  nx: true
+  sharp: true
+  unrs-resolver: true
 autoInstallPeers: true
 onlyBuiltDependencies:
   - nx
   - esbuild
+  - '@parcel/watcher'
+  - core-js
+  - sharp
+  - unrs-resolver

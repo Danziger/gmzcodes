@@ -1,6 +1,6 @@
 # build output
-dist/
-.astro/
+out/
+.next/
 
 # dependencies
 node_modules/

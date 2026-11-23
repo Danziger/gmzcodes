@@ -23,7 +23,8 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "echo 'lint corre'"
+        "command": "oxlint && eslint .",
+        "cwd": "{workspaceRoot}"
       }
     },
     "nx-release-publish": {

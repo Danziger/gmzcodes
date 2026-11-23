@@ -1,0 +1,4 @@
+export const MIN_LINK_EFFECT_WIDTH = 10;
+export const MAX_LINK_EFFECT_WIDTH = 60;
+export const MIN_RERANDOMIZE_DELAY = 250;
+export const MAX_RERANDOMIZE_DELAY_INCREMENT = 750;
