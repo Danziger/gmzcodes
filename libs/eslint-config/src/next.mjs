@@ -5,7 +5,7 @@ import base, { sharedRules } from './base.mjs';
 import layout from './layout.mjs';
 import { typeScriptLanguage } from './typescript.mjs';
 
-export default [
+const next = [
   ...base,
   {
     languageOptions: {
@@ -22,3 +22,5 @@ export default [
   typeScriptLanguage,
   ...layout,
 ];
+
+export default next;

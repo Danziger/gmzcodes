@@ -1,5 +1,5 @@
 /** @type {import('stylelint').Config} */
-export default {
+const stylelintConfig = {
   extends: ['stylelint-config-standard-scss'],
   plugins: ['@stylistic/stylelint-plugin'],
   ignoreFiles: [
@@ -32,3 +32,5 @@ export default {
     'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },
 };
+
+export default stylelintConfig;

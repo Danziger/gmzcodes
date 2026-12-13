@@ -34,7 +34,7 @@ const sharedRules = {
   'operator-linebreak': ['error', 'before'],
 };
 
-export default [
+const base = [
   js.configs.recommended,
   {
     plugins: { 'import-x': importX },
@@ -42,4 +42,5 @@ export default [
   },
 ];
 
+export default base;
 export { sharedRules };

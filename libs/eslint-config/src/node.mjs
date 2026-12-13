@@ -3,7 +3,7 @@ import globals from 'globals';
 
 import base, { sharedRules } from './base.mjs';
 
-export default [
+const node = [
   ...base,
   {
     languageOptions: {
@@ -17,3 +17,5 @@ export default [
     rules: sharedRules,
   },
 ];
+
+export default node;

@@ -13,4 +13,6 @@ export const typeScriptLanguage = {
   },
 };
 
-export default [...node, typeScriptLanguage];
+const typescript = [...node, typeScriptLanguage];
+
+export default typescript;
