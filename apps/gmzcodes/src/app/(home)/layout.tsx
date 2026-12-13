@@ -1,7 +1,8 @@
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 
 import { Document } from '@/components/document/document.component';
-import { metadata, viewport } from '@/components/document/document.constants';
+import { metadata, viewport, viewportHeightScript } from '@/components/document/document.constants';
 import appStyles from '@/components/portfolio/app/app.module.scss';
 
 export { metadata, viewport };
@@ -27,6 +28,9 @@ const activeHoverScript = `
 export default function HomeLayout({ children }: { children: ReactNode }) {
   return (
     <Document bodyClassName={appStyles.root} bodyScript={activeHoverScript}>
+      <Script id="viewport-height" strategy="beforeInteractive">
+        {viewportHeightScript}
+      </Script>
       {children}
     </Document>
   );
