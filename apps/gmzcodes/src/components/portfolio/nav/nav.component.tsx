@@ -232,7 +232,7 @@ export function Nav({
               <button
                 type="button"
                 className={styles.action}
-                role="menuitem"
+                role="menuitemcheckbox"
                 aria-checked={rulerOn}
                 id="ruler"
                 data-nav-action=""
@@ -248,7 +248,7 @@ export function Nav({
               <button
                 type="button"
                 className={styles.action}
-                role="menuitem"
+                role="menuitemcheckbox"
                 aria-checked={vibrationOn}
                 id="vibration"
                 data-nav-action=""
@@ -262,7 +262,7 @@ export function Nav({
               <button
                 type="button"
                 className={styles.action}
-                role="menuitem"
+                role="menuitemcheckbox"
                 aria-checked={soundOn}
                 id="sound"
                 data-nav-action=""
