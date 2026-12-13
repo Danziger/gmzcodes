@@ -1,6 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
+import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useLinkEffect } from '../cyber-link/cyber-link.component';
@@ -135,13 +136,28 @@ export function Nav({
         onMouseEnter={logo.onMouseEnter}
         onMouseLeave={logo.onMouseLeave}
       >
-        <img className={styles.logoImg} src="/logo/gmzcodes-t-e-64.png" width="64" height="64" alt="" />
+        <Image
+          className={styles.logoImg}
+          src="/logo/gmzcodes-t-e-64.png"
+          width={32}
+          height={32}
+          alt=""
+          style={{ width: 32, height: 32 }}
+        />
         <span className={clsx(linkStyles.underline, linkStyles.underlineHidden, styles.logoUnderline)}>GMZcodes</span>
         <span className={clsx(linkStyles.linkEffect, styles.logoLinkEffect)} aria-hidden="true">GMZcodes</span>
       </Link>
 
       <button type="button" className={styles.button} aria-label="Magic Drawing" onClick={onMagic}>
-        <img className={styles.buttonIcon} src="/icons/magic-wand-t-e-32.gif" width="32" height="32" alt="" />
+        <Image
+          className={styles.buttonIcon}
+          src="/icons/magic-wand-t-e-32.gif"
+          width={24}
+          height={24}
+          alt=""
+          unoptimized
+          style={{ width: 24, height: 24 }}
+        />
       </button>
 
       <Link
@@ -285,7 +301,14 @@ export function Nav({
                 onMouseEnter={github.onMouseEnter}
                 onMouseLeave={github.onMouseLeave}
               >
-                <img className={styles.githubLinkIcon} src="/icons/github-t-e-16.png" width="16" height="16" alt="" />
+                <Image
+                  className={styles.githubLinkIcon}
+                  src="/icons/github-t-e-16.png"
+                  width={16}
+                  height={16}
+                  alt=""
+                  style={{ width: 16, height: 16 }}
+                />
                 <span className={clsx(linkStyles.underline, linkStyles.underlineHidden)}>GitHub</span>
                 <span className={clsx(linkStyles.linkEffect, styles.githubLinkEffect)} aria-hidden="true">GitHub</span>
               </Link>
