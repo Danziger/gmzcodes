@@ -45,6 +45,8 @@ export class JsPaint {
 
   static KEY_RATE = 50;
 
+  // TODO: Decimal devicePixelRatio values can leave the canvas looking blurry.
+  // See https://stackoverflow.com/questions/15661339/how-do-i-fix-blurry-text-in-my-html5-canvas
   scale = window.devicePixelRatio || 1;
 
   unit = 8;
@@ -368,6 +370,8 @@ export class JsPaint {
   } = {}) {
     const { canvas, ctx, scale } = this;
 
+    // TODO: Size the canvas as a multiple of `unit` (after scale) so downloads
+    // don't crop partial edge pixels.
     canvas.setAttribute('width', `${ window.innerWidth * scale }`);
     canvas.setAttribute('height', `${ window.innerHeight * scale }`);
 
@@ -626,6 +630,7 @@ export class JsPaint {
     if (!isClear) return;
 
     this.disable();
+    // TODO: Change or disable the custom cursor while Magic Paint is running.
 
     const preMadeImages = [
       'drawings/monkey-by-daniel-sheldon-compressed.png',
@@ -643,6 +648,7 @@ export class JsPaint {
     const imageURL = preMadeImages[randomIndex] ?? preMadeImages[0] ?? '';
     const artistSlug = (imageURL.split('-by-').pop() ?? '').replace('-compressed.png', '');
     const artistMetadataURL = `drawings/artists/${ artistSlug }/${ artistSlug }.json`;
+    // TODO: Show the artist profile picture alongside attribution.
     // const artistProfilePictureURL = `drawings/artists/${ artistSlug }/${ artistSlug }-profile-picture.jpeg`;
 
     const imagePromise = loadImage(imageURL);
@@ -707,8 +713,6 @@ export class JsPaint {
             ++paintedPixels;
 
             if (paintedPixels % 8 === 0) {
-              // TODO: Replace the `this.lastDrawingIndex !== randomIndex` with AbortController and signals:
-
               // AudioService.playFreq(50);
               // AudioService.resume();
 
@@ -719,7 +723,8 @@ export class JsPaint {
           }
 
           if (this.lastDrawingIndex !== randomIndex) {
-            throw new Error('Aborted');
+            // TODO: Replace lastDrawingIndex checks with AbortController / signals.
+            throw new DOMException('Magic drawing aborted', 'AbortError');
           }
         }
       }
@@ -738,7 +743,7 @@ export class JsPaint {
       this.attribution.show(artistInfo as ArtistCredit);
 
     } catch (error: unknown) {
-      if (!(error instanceof Error) || error.name !== 'Aborted') {
+      if (!(error instanceof DOMException) || error.name !== 'AbortError') {
         console.error(error);
       }
 
@@ -749,7 +754,8 @@ export class JsPaint {
 
       if (this.lastDrawingIndex === randomIndex) {
         this.enable();
-        // TODO: This change should propagate to the Footer component's UI!
+        // TODO: Sync Footer / `--c-current` when Magic Paint resets the brush color
+        // (this.setColor does not notify React state in home.page).
         this.setColor('#000000');
       }
     }
