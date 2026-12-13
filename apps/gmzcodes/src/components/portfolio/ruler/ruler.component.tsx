@@ -18,10 +18,10 @@ export function Ruler({ open }: RulerProps) {
   return (
     <div className={styles.root} aria-hidden={!open}>
       <div className={styles.x}>
-        {STEPS.map((step) => <span key={`x-${step}`} className={styles.stepX}>{step}</span>)}
+        {STEPS.map((step) => <span key={`x-${ step }`} className={styles.stepX}>{step}</span>)}
       </div>
       <div className={styles.y}>
-        {STEPS.map((step) => <span key={`y-${step}`} className={styles.stepY}>{step}</span>)}
+        {STEPS.map((step) => <span key={`y-${ step }`} className={styles.stepY}>{step}</span>)}
       </div>
       <div className={styles.zero} />
     </div>

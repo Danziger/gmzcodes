@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import styles from '@/styles/site-page.module.scss';
 
 export function BlogHelloPage() {
@@ -11,9 +13,9 @@ export function BlogHelloPage() {
         <p>Welcome to the GMZcodes monorepo blog. This is the first post — more soon.</p>
       </article>
       <p className={styles.nav}>
-        <a href="/blog">← Blog</a>
+        <Link href="/blog">← Blog</Link>
         {' · '}
-        <a href="/">Home</a>
+        <Link href="/">Home</Link>
       </p>
     </main>
   );

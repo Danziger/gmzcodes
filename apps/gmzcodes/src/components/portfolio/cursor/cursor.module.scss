@@ -121,7 +121,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(255, 0, 0, 0.25);
+    background: rgb(255, 0, 0, 0.25);
   }
 
   .isInteractive &,
@@ -150,7 +150,7 @@
   height: 64px;
   padding: 8px 0 0 8px;
   color: var(--c-ruler);
-  font-family: 'Josefin Sans', sans-serif;
+  font-family: var(--font-josefin), sans-serif;
   font-size: 10px;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;

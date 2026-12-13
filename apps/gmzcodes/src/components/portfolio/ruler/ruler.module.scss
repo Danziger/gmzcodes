@@ -93,7 +93,7 @@
 .stepX,
 .stepY {
   color: var(--c-ruler);
-  font-family: 'Josefin Sans', sans-serif;
+  font-family: var(--font-josefin), sans-serif;
   font-size: 8px;
   line-height: 1;
   font-variant-numeric: tabular-nums;

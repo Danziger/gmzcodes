@@ -23,7 +23,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "oxlint && eslint .",
+        "command": "oxlint && eslint . && stylelint \"**/*.scss\"",
         "cwd": "{workspaceRoot}"
       }
     },

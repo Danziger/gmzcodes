@@ -1,10 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { HAS_CURSOR, IS_DESKTOP } from '@/lib/browser.constants';
 import { drawUploadedImage } from '@/lib/upload-image';
-
 import appStyles from '@/components/portfolio/app/app.module.scss';
 import { Content } from '@/components/portfolio/content/content.component';
 import { Cursor, type CursorHandle } from '@/components/portfolio/cursor/cursor.component';
@@ -16,6 +15,10 @@ import type { ArtistCredit, PaintCursor } from '@/components/portfolio/js-paint/
 import { Nav } from '@/components/portfolio/nav/nav.component';
 import { Ruler } from '@/components/portfolio/ruler/ruler.component';
 
+function subscribeToNothing() {
+  return () => {};
+}
+
 export function HomePage() {
   const contentRef = useRef<HTMLElement>(null);
   const footerRef = useRef<HTMLElement>(null);
@@ -26,20 +29,16 @@ export function HomePage() {
   const [rulerOpen, setRulerOpen] = useState(false);
   const [artist, setArtist] = useState<ArtistCredit | null>(null);
   const [color, setColor] = useState('#000000');
-  const [cursorEnabled, setCursorEnabled] = useState(false);
-
-  rulerRef.current = rulerOpen;
+  const cursorEnabled = useSyncExternalStore(subscribeToNothing, () => HAS_CURSOR, () => false);
 
   useEffect(() => {
-    document.body.classList.add(appStyles.root);
-    document.body.style.setProperty('--c-current', '#000000');
+    rulerRef.current = rulerOpen;
+  }, [rulerOpen]);
 
-    setCursorEnabled(HAS_CURSOR);
-
+  useLayoutEffect(() => {
     if (HAS_CURSOR) document.body.setAttribute('data-app-hover', '');
 
     return () => {
-      document.body.classList.remove(appStyles.root);
       document.body.removeAttribute('data-app-hover');
       document.body.removeAttribute('data-app-focus');
       document.body.removeAttribute('data-app-ruler');
@@ -74,19 +73,19 @@ export function HomePage() {
     };
   }, []);
 
-  const cursor = useRef<PaintCursor>({
+  const cursor: PaintCursor = {
     update: (x, y, label) => cursorRef.current?.update(x, y, label),
     setModeForElement: (target) => cursorRef.current?.setModeForElement(target),
     hide: () => cursorRef.current?.hide(),
     show: () => cursorRef.current?.show(),
     disableNative: () => cursorRef.current?.disableNative(),
     enableNative: () => cursorRef.current?.enableNative(),
-  }).current;
+  };
 
-  const attribution = useRef({
+  const attribution = {
     show: (next: ArtistCredit) => setArtist(next),
     hide: () => setArtist(null),
-  }).current;
+  };
 
   const onReady = useCallback((paint: JsPaint) => {
     paintRef.current = paint;

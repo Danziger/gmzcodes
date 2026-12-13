@@ -2,7 +2,8 @@
 
 import { forwardRef } from 'react';
 
-import { Link } from '../link/link.component';
+import { CyberLink } from '../cyber-link/cyber-link.component';
+
 import styles from './content.module.scss';
 
 export const Content = forwardRef<HTMLElement>(function Content(_, ref) {
@@ -20,13 +21,13 @@ export const Content = forwardRef<HTMLElement>(function Content(_, ref) {
         <p className={styles.p}>JS, TS, React, Next.js, Node.js, tRPC, Clean Software Architecture</p>
       </header>
       <section className={styles.links}>
-        <Link href="https://www.linkedin.com/in/danigamezfranco/" external>LinkedIn</Link>
-        <Link href="https://stackoverflow.com/users/3723993/danziger" external>Stack&nbsp;Overflow</Link>
-        <Link href="https://github.com/danziger" external>GitHub</Link>
-        <Link href="https://www.npmjs.com/~danziger" external>NPM</Link>
-        <Link href="/dani-gamez-franco-cv-2026.02.11.pdf" external>CV</Link>
-        <Link href="/blog">Blog</Link>
-        <Link href="/libs">Libs</Link>
+        <CyberLink href="https://www.linkedin.com/in/danigamezfranco/">LinkedIn</CyberLink>{' '}
+        <CyberLink href="https://stackoverflow.com/users/3723993/danziger">Stack&nbsp;Overflow</CyberLink>{' '}
+        <CyberLink href="https://github.com/danziger">GitHub</CyberLink>{' '}
+        <CyberLink href="https://www.npmjs.com/~danziger">NPM</CyberLink>{' '}
+        <CyberLink href="/dani-gamez-franco-cv-2026.02.11.pdf" target="_blank">CV</CyberLink>{' '}
+        <CyberLink href="/blog">Blog</CyberLink>{' '}
+        <CyberLink href="/libs">Libs</CyberLink>{' '}
       </section>
     </main>
   );

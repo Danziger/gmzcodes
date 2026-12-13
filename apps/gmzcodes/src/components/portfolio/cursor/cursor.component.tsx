@@ -1,11 +1,14 @@
 'use client';
 
+import clsx from 'clsx';
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 
-import { IS_DESKTOP } from '@/lib/browser.constants';
 
-import linkStyles from '../link/link.module.scss';
+import linkStyles from '../cyber-link/cyber-link.module.scss';
+
 import styles from './cursor.module.scss';
+
+import { IS_DESKTOP } from '@/lib/browser.constants';
 
 export type CursorMode = 'hidden' | 'interact' | 'paint';
 
@@ -32,7 +35,7 @@ export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ en
 
   useImperativeHandle(ref, () => ({
     update(x, y, nextLabel) {
-      setTransform(`translate3d(${x}px, ${y}px, 0)`);
+      setTransform(`translate3d(${ x }px, ${ y }px, 0)`);
       setLabel(nextLabel);
     },
     setModeForElement(target) {
@@ -95,7 +98,7 @@ export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ en
 
   return (
     <div
-      className={[styles.root, interactive ? styles.isInteractive : '', clickable ? styles.isClickable : ''].filter(Boolean).join(' ')}
+      className={clsx(styles.root, interactive && styles.isInteractive, clickable && styles.isClickable)}
       style={{ transform, display: hidden ? 'none' : undefined }}
     >
       <div className={styles.rulerHorizontalPrimary} />

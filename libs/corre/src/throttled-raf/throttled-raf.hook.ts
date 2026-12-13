@@ -1,4 +1,4 @@
-import { MutableRefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 
 export type UseThrottledRequestAnimationFrameParams = Parameters<typeof useThrottledRequestAnimationFrame>;
 export type UseThrottledRequestAnimationFrameReturn = ReturnType<typeof useThrottledRequestAnimationFrame>;
@@ -10,7 +10,7 @@ export function useThrottledRequestAnimationFrame(
   callback: () => void,
   delay: number | null,
   isRunning: boolean = true,
-): [MutableRefObject<number | null>, MutableRefObject<number | null>] {
+): [RefObject<number | null>, RefObject<number | null>] {
   const intervalRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const callbackRef = useRef(callback);

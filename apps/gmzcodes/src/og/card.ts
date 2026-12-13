@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { createElement as h, type ReactNode } from 'react';
 import satori from 'satori';
 import sharp from 'sharp';
@@ -18,7 +19,7 @@ const COLORS = ['#ffffff', '#ffff00', '#ff00ff', '#0000ff', '#000000'] as const;
 const LINKS = ['LinkedIn', 'Stack Overflow', 'GitHub', 'NPM', 'CV'] as const;
 
 function card(): ReactNode {
-  const logo = `data:image/png;base64,${readFileSync(logoPath).toString('base64')}`;
+  const logo = `data:image/png;base64,${ readFileSync(logoPath).toString('base64') }`;
 
   return h(
     'div',
@@ -68,7 +69,8 @@ function card(): ReactNode {
         lineHeight: 1.3,
         maxWidth: 980,
       },
-    }, 'Staff Web3 Software Engineer / Architect, Summa Cum Laude Computer Science Engineer, Top 1.5% at StackOverflow'),
+    }, 'Staff Web3 Software Engineer / Architect, Summa Cum Laude Computer Science Engineer, '
+      + 'Top 1.5% at StackOverflow'),
     h('div', {
       style: { display: 'flex', marginTop: 14, fontSize: 26, lineHeight: 1.3 },
     }, 'JS, TS, React, Next.js, Node.js, tRPC, Clean Software Architecture'),
@@ -105,7 +107,7 @@ function card(): ReactNode {
             borderRadius: 36,
             background: color,
             border: color === '#ffffff' ? '1px solid rgba(0, 0, 0, 0.12)' : '0 solid transparent',
-            boxShadow: `0 0 18px 4px ${color === '#ffffff' ? 'rgba(0, 0, 0, 0.18)' : color}`,
+            boxShadow: `0 0 18px 4px ${ color === '#ffffff' ? 'rgba(0, 0, 0, 0.18)' : color }`,
           },
         })),
       ),

@@ -28,7 +28,7 @@ export function loadImage(src: string) {
         const green = imgData[position + 1] ?? 0;
         const blue = imgData[position + 2] ?? 0;
 
-        return `#${(1 << 24 | red << 16 | green << 8 | blue).toString(16).slice(1)}`.toUpperCase();
+        return `#${ (1 << 24 | red << 16 | green << 8 | blue).toString(16).slice(1) }`.toUpperCase();
       };
 
       resolve({ imageWidth, imageHeight, getPixelColor });

@@ -81,6 +81,21 @@ export const filenameRule = {
   },
 };
 
+export const filenameParser = {
+  meta: { name: 'layout/filename' },
+  parse() {
+    return {
+      type: 'Program',
+      body: [],
+      sourceType: 'script',
+      loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
+      range: [0, 0],
+      comments: [],
+      tokens: [],
+    };
+  },
+};
+
 export const filenamePlugin = {
   meta: { name: 'layout' },
   rules: { filename: filenameRule },

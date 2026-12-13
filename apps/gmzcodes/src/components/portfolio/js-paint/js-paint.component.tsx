@@ -23,7 +23,9 @@ export function JsPaintCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bindings = useRef({ cursor, attribution, isRulerActive, onReady });
 
-  bindings.current = { cursor, attribution, isRulerActive, onReady };
+  useEffect(() => {
+    bindings.current = { cursor, attribution, isRulerActive, onReady };
+  }, [cursor, attribution, isRulerActive, onReady]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

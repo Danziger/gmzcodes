@@ -1,15 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
-import type { ReactNode } from 'react';
-
-import { SiteEffects } from '@/components/site/site-effects.component';
-
-import '@/styles/portfolio-global.scss';
 
 const title = 'GMZcodes - Dani Gámez Franco';
-const description = 'Dani Gámez Franco - Staff Web3 Software Engineer / Architect - Summa Cum Laude Computer Science Engineer - Top 1.5% at StackOverflow - JS, TS, React, Next.js, Node.js, tRPC, Clean Software Architecture';
+const description = 'Dani Gámez Franco - Staff Web3 Software Engineer / Architect - '
+  + 'Summa Cum Laude Computer Science Engineer - Top 1.5% at StackOverflow - '
+  + 'JS, TS, React, Next.js, Node.js, tRPC, Clean Software Architecture';
 
-const person = {
+export const person = {
   '@context': 'http://schema.org',
   '@type': 'Person',
   name: 'Dani Gámez Franco',
@@ -25,6 +21,22 @@ const person = {
     'https://twitter.com/gmzcodes',
   ],
 };
+
+// Runs during HTML parse, before first paint. visualViewport is only available in the browser.
+export const viewportHeightScript = `
+(() => {
+  const updateViewportHeight = () => {
+    const viewport = window.visualViewport;
+
+    if (!viewport) return;
+
+    document.documentElement.style.setProperty('--viewportHeight', viewport.height + 'px');
+  };
+
+  updateViewportHeight();
+  window.visualViewport?.addEventListener('resize', updateViewportHeight);
+})();
+`.trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://gmzcodes.com'),
@@ -67,24 +79,3 @@ export const viewport: Viewport = {
   userScalable: false,
   themeColor: 'white',
 };
-
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preload" href="https://fonts.googleapis.com/css?family=Cardo:700|Josefin+Sans&display=swap" as="style" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css?family=Cardo:700|Josefin+Sans&display=swap"
-        />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
-      </head>
-      <body>
-        {children}
-        <SiteEffects />
-        <Script strategy="afterInteractive" data-domain="gmzcodes.com" src="https://plausible.io/js/plausible.js" />
-      </body>
-    </html>
-  );
-}

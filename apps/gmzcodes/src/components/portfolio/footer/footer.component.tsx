@@ -1,9 +1,13 @@
 'use client';
 
+import clsx from 'clsx';
 import { forwardRef } from 'react';
 
 import type { ArtistCredit } from '../js-paint/js-paint.types';
+
 import styles from './footer.module.scss';
+
+import { Link } from '@/components/common/link/link.component';
 
 const COLORS = [
   { hex: '#FFFFFF', shadow: 'rgba(0, 0, 0, .125)', label: 'White (#FFF)' },
@@ -27,7 +31,7 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer({ col
           <li key={sample.hex} className={styles.item}>
             <button
               type="button"
-              className={[styles.sample, sample.hex === color ? styles.sampleCurrent : ''].filter(Boolean).join(' ')}
+              className={clsx(styles.sample, sample.hex === color && styles.sampleCurrent)}
               style={{ ['--bg' as string]: sample.hex, ['--shadow' as string]: sample.shadow }}
               title={sample.label}
               aria-label={sample.label}
@@ -37,14 +41,14 @@ export const Footer = forwardRef<HTMLElement, FooterProps>(function Footer({ col
         ))}
       </ul>
       {artist ? (
-        <a href={artist.websiteURL} target="_blank" rel="noopener" className={`${styles.note} ${styles.attribution}`}>
+        <Link href={artist.websiteURL} className={clsx(styles.note, styles.attribution)}>
           <span className={styles.attributionByName}>By {artist.name}</span>
           <span className={styles.attributionSurname}>{artist.surname}</span>
-        </a>
+        </Link>
       ) : (
-        <a href="https://www.linkedin.com/in/danigamezfranco/" target="_blank" rel="noopener" className={`${styles.note} ${styles.hiring}`}>
+        <Link href="https://www.linkedin.com/in/danigamezfranco/" className={clsx(styles.note, styles.hiring)}>
           Hiring?
-        </a>
+        </Link>
       )}
     </footer>
   );

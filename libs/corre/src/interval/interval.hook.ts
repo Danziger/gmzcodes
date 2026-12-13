@@ -1,4 +1,4 @@
-import { MutableRefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 
 export type UseIntervalParams = Parameters<typeof useInterval>;
 export type UseIntervalReturn = ReturnType<typeof useInterval>;
@@ -10,7 +10,7 @@ export function useInterval(
   callback: () => void,
   delay: number | null,
   deps: React.DependencyList = [],
-): MutableRefObject<number | null> {
+): RefObject<number | null> {
   const intervalRef = useRef<number | null>(null);
   const callbackRef = useRef(callback);
 
@@ -29,7 +29,7 @@ export function useInterval(
     }
 
     return undefined;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- caller-supplied deps
   }, [delay, ...deps]);
 
   return intervalRef;

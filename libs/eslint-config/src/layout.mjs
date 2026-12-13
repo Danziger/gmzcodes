@@ -1,6 +1,14 @@
-import { filenamePlugin } from './filename.mjs';
+import js from '@eslint/js';
+
+import { sharedRules } from './base.mjs';
+import { filenameParser, filenamePlugin } from './filename.mjs';
 
 const CODE = '**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}';
+const STYLE = '**/*.scss';
+
+function disabled(rules) {
+  return Object.fromEntries(Object.keys(rules).map((name) => [name, 'off']));
+}
 
 const domainPatterns = [
   {
@@ -43,6 +51,18 @@ const layout = [
     files: [`**/components/${ CODE }`, `**/domain/${ CODE }`],
     plugins: { layout: filenamePlugin },
     rules: {
+      'layout/filename': 'warn',
+    },
+  },
+  {
+    files: [`**/components/${ STYLE }`, `**/domain/${ STYLE }`],
+    plugins: { layout: filenamePlugin },
+    languageOptions: {
+      parser: filenameParser,
+    },
+    rules: {
+      ...disabled(js.configs.recommended.rules),
+      ...disabled(sharedRules),
       'layout/filename': 'warn',
     },
   },

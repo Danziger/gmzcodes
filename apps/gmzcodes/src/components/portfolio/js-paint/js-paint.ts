@@ -1,5 +1,7 @@
-// @ts-nocheck
 import { addMetadata } from 'meta-png';
+
+import { COLOR_TO_FREQ, FILENAMES, FILENAME_ADJECTIVES } from './js-paint.constants';
+import type { ArtistCredit, JsPaintOptions, PaintAttribution, PaintCursor } from './js-paint.types';
 
 import { IS_DESKTOP, HAS_TOUCH, HAS_CURSOR } from '@/lib/browser.constants';
 import { rgbToHex } from '@/lib/color';
@@ -10,8 +12,32 @@ import { waitOneFrame } from '@/lib/frame';
 import { loadImage } from '@/lib/image-loader';
 import { ImageUploadFields } from '@/lib/image-upload.constants';
 
-import { COLOR_TO_FREQ, FILENAMES, FILENAME_ADJECTIVES } from './js-paint.constants';
-import type { JsPaintOptions, PaintAttribution, PaintCursor } from './js-paint.types';
+
+type PaintContext = CanvasRenderingContext2D & {
+  mozImageSmoothingEnabled: boolean;
+  webkitImageSmoothingEnabled: boolean;
+};
+
+function eventElement(target: EventTarget | null): Element | null {
+  return target instanceof Element ? target : null;
+}
+
+function isPaintControl(element: Element | null) {
+  return !element
+    || element.tagName === 'BUTTON'
+    || element.tagName === 'A'
+    || element.parentElement?.tagName === 'A';
+}
+
+function playFill(style: string | CanvasGradient | CanvasPattern) {
+  const color = typeof style === 'string' ? style.toUpperCase() : '';
+  const frequency = COLOR_TO_FREQ[color];
+
+  if (frequency == null) return;
+
+  AudioService.playFreq(frequency);
+  AudioService.resume();
+}
 
 export class JsPaint {
 
@@ -51,7 +77,7 @@ export class JsPaint {
 
   canvas: HTMLCanvasElement;
 
-  ctx: CanvasRenderingContext2D;
+  ctx: PaintContext;
 
   contentRoot: HTMLElement;
 
@@ -68,8 +94,12 @@ export class JsPaint {
   resetHybridModeImplementation = () => undefined;
 
   constructor(options: JsPaintOptions) {
+    const context = options.canvas.getContext('2d');
+
+    if (!context) throw new Error('Canvas 2D context is unavailable.');
+
     this.canvas = options.canvas;
-    this.ctx = options.canvas.getContext('2d') as CanvasRenderingContext2D;
+    this.ctx = context as PaintContext;
     this.contentRoot = options.contentRoot;
     this.footerRoot = options.footerRoot;
     this.cursor = options.cursor;
@@ -170,45 +200,50 @@ export class JsPaint {
 
   // TOUCH EVENT HANDLING:
 
-  handleTouchStart(e) {
+  handleTouchStart(event: TouchEvent) {
     this.setTouchMode();
 
     if (this.keysIntervalID || this.disabled) return;
 
-    const { target } = e;
+    const target = eventElement(event.target);
 
-    if (target.tagName === 'BUTTON' || target.tagName === 'A' || target.parentElement.tagName === 'A') return;
+    if (isPaintControl(target)) return;
+
+    const touch = event.changedTouches[0] ?? event.touches[0];
+
+    if (!touch) return;
 
     this.isMousePressed = true;
-    this.touch(e.pageX, e.pageY, true);
+    this.touch(touch.pageX, touch.pageY, true);
   }
 
   // MOUSE EVENT HANDLING:
 
-  handleMouseDown(e) {
+  handleMouseDown(event: MouseEvent) {
     this.setMouseMode();
 
     if (this.keysIntervalID || this.disabled) return;
 
-    const { which, target } = e;
+    const { which, target } = event;
+    const element = eventElement(target);
 
-    if (target.tagName === 'BUTTON' || target.tagName === 'A' || target.parentElement.tagName === 'A') return;
+    if (isPaintControl(element)) return;
 
     // PRIMARY = 1, WHEEL = 2, SECONDARY = 3
     if (which !== 2) {
       this.isMousePressed = true;
-      this.touch(e.pageX, e.pageY, which === 1);
+      this.touch(event.pageX, event.pageY, which === 1);
     }
   }
 
-  handleContextMenu(e) {
+  handleContextMenu(event: MouseEvent) {
     if (this.disabled) return;
 
-    const { target } = e;
+    const target = eventElement(event.target);
 
     if (!target || (target.tagName !== 'A'
-      && target.parentElement.tagName !== 'A' && window.getSelection().toString() === '')) {
-      e.preventDefault();
+      && target.parentElement?.tagName !== 'A' && window.getSelection()?.toString() === '')) {
+      event.preventDefault();
     }
   }
 
@@ -218,17 +253,18 @@ export class JsPaint {
     this.reset({ vibrate: false });
   }
 
-  handleMove(e) {
+  handleMove(event: MouseEvent | TouchEvent) {
     // Just trying to make it fast. See https://stackoverflow.com/questions/63848298/touch-move-is-really-slow
     // e.preventDefault();
-    e.stopPropagation();
+    event.stopPropagation();
 
     if (this.keysIntervalID/* || this.disabled */) return;
 
-    const { pageX } = e.touches ? e.touches[0] : e;
-    const { pageY } = e.touches ? e.touches[0] : e;
+    const point = 'touches' in event ? event.touches[0] : event;
 
-    this.drag(pageX, pageY, e.target);
+    if (!point) return;
+
+    this.drag(point.pageX, point.pageY, event.target);
   }
 
   handleStop() {
@@ -243,7 +279,7 @@ export class JsPaint {
 
   // KEYBOARD EVENT HANDLING:
 
-  handleKeyDown({ key, repeat, shiftKey }) {
+  handleKeyDown({ key, repeat, shiftKey }: KeyboardEvent) {
     if (repeat || this.disabled) return;
 
     if (key === ' ' || (key === 'Shift' && this.isSpacePressed)) {
@@ -265,7 +301,7 @@ export class JsPaint {
 
     this.pressedKeys[key] = true;
 
-    window.clearInterval(this.keysIntervalID);
+    window.clearInterval(this.keysIntervalID ?? undefined);
 
     this.keysUpdate();
 
@@ -274,7 +310,7 @@ export class JsPaint {
     }, JsPaint.KEY_RATE * 2);
   }
 
-  handleKeyUp({ key, repeat }) {
+  handleKeyUp({ key, repeat }: KeyboardEvent) {
     if (repeat || this.disabled) return;
 
     if (key === ' ') {
@@ -302,7 +338,7 @@ export class JsPaint {
 
       if (cursor) cursor.enableNative();
 
-      window.clearInterval(this.keysIntervalID);
+      window.clearInterval(this.keysIntervalID ?? undefined);
 
       this.keysIntervalID = null;
     }
@@ -311,8 +347,8 @@ export class JsPaint {
   keysUpdate() {
     const { pressedKeys } = this;
 
-    let x = this.lastX;
-    let y = this.lastY;
+    let x = this.lastX ?? 0;
+    let y = this.lastY ?? 0;
 
     x += pressedKeys.ArrowRight ? 1 : 0;
     x -= pressedKeys.ArrowLeft ? 1 : 0;
@@ -332,8 +368,8 @@ export class JsPaint {
   } = {}) {
     const { canvas, ctx, scale } = this;
 
-    canvas.setAttribute('width', window.innerWidth * scale);
-    canvas.setAttribute('height', window.innerHeight * scale);
+    canvas.setAttribute('width', `${ window.innerWidth * scale }`);
+    canvas.setAttribute('height', `${ window.innerHeight * scale }`);
 
     ctx.fillStyle = JsPaint.BACKGROUND_COLOR;
 
@@ -358,28 +394,27 @@ export class JsPaint {
   }
 
   // Color needs to be in hex format (e.g. #ff0000, not #f00):
-  setColor(color) {
+  setColor(color: string) {
     this.ctx.fillStyle = this.color = color;
 
     VibrationService.vibrate(100);
   }
 
-  touch(pageX, pageY, isPrimary, skipConversion) {
+  touch(pageX: number | null, pageY: number | null, isPrimary: boolean, skipConversion = false) {
     this.drawing = true;
 
     const { offsetLeft, offsetTop, unit } = this;
     const { cursor } = this;
-    const lastX = this.lastX = skipConversion ? pageX : Math.floor((pageX - offsetLeft) / unit);
-    const lastY = this.lastY = skipConversion ? pageY : Math.floor((pageY - offsetTop) / unit);
+    const x = pageX ?? 0;
+    const y = pageY ?? 0;
+    const lastX = this.lastX = skipConversion ? x : Math.floor((x - offsetLeft) / unit);
+    const lastY = this.lastY = skipConversion ? y : Math.floor((y - offsetTop) / unit);
 
     this.ctx.fillStyle = isPrimary ? this.color : JsPaint.BACKGROUND_COLOR;
 
-    const currentColor = this.ctx.fillStyle.toUpperCase();
-
     try {
-      AudioService.playFreq(COLOR_TO_FREQ[currentColor]);
-      AudioService.resume();
-    } catch (err) { /* Continue updating the cursor as normal. */ }
+      playFill(this.ctx.fillStyle);
+    } catch { /* Continue updating the cursor as normal. */ }
 
     requestAnimationFrame(() => {
       if (cursor) cursor.update(lastX * unit + offsetLeft, lastY * unit + offsetTop, `${ lastX + 1 } , ${ lastY + 1 }`);
@@ -388,13 +423,15 @@ export class JsPaint {
     });
   }
 
-  drag(pageX, pageY, target) {
+  drag(pageX: number, pageY: number, target?: EventTarget | null) {
     requestAnimationFrame(() => {
       const { offsetLeft, offsetTop, unit, scaledUnit, lastX, lastY, drawing } = this;
+      const previousX = lastX ?? 0;
+      const previousY = lastY ?? 0;
       const x = target ? Math.floor((pageX - offsetLeft) / unit) : pageX;
       const y = target ? Math.floor((pageY - offsetTop) / unit) : pageY;
-      const w = Math.abs(x - lastX);
-      const h = Math.abs(y - lastY);
+      const w = Math.abs(x - previousX);
+      const h = Math.abs(y - previousY);
       const hasPositionChanged = this.lastX !== x || this.lastY !== y;
 
       this.lastX = x;
@@ -407,7 +444,7 @@ export class JsPaint {
       // TODO: Consider updating the cursor position continuously if in interactive mode:
       if (hasPositionChanged) cursor.update(x * unit + offsetLeft, y * unit + offsetTop, `${ x + 1 } , ${ y + 1 }`);
 
-      if (!drawing) cursor.setModeForElement(target);
+      if (!drawing) cursor.setModeForElement(eventElement(target ?? null));
 
       if (this.disabled) return;
 
@@ -415,26 +452,26 @@ export class JsPaint {
         if (w === 0 && h === 0) {
           this.paintPixel(x, y);
         } else if (w > h) {
-          this.lineLandscape(lastX, lastY, x, y);
+          this.lineLandscape(previousX, previousY, x, y);
         } else {
-          this.linePortrait(lastX, lastY, x, y);
+          this.linePortrait(previousX, previousY, x, y);
         }
       }
 
       if (AudioService.enabled) {
-        const currentColor = drawing ? this.ctx.fillStyle.toUpperCase() : rgbToHex(
-          ...this.ctx.getImageData(x * scaledUnit + offsetLeft, y * scaledUnit + offsetTop, 1, 1).data,
-        );
+        const pixel = this.ctx.getImageData(x * scaledUnit + offsetLeft, y * scaledUnit + offsetTop, 1, 1).data;
+        const currentColor = drawing
+          ? this.ctx.fillStyle
+          : rgbToHex(pixel[0] ?? 0, pixel[1] ?? 0, pixel[2] ?? 0);
 
         try {
-          AudioService.playFreq(COLOR_TO_FREQ[currentColor]);
-          AudioService.resume();
-        } catch (err) { /* Continue updating the cursor as normal. */ }
+          playFill(currentColor);
+        } catch { /* Continue updating the cursor as normal. */ }
       }
     });
   }
 
-  paintPixel(x, y) {
+  paintPixel(x: number, y: number) {
     const { ctx, scaledUnit, offsetLeft, offsetTop } = this;
 
     this.pristine = false;
@@ -442,7 +479,7 @@ export class JsPaint {
     ctx.fillRect(x * scaledUnit + offsetLeft, y * scaledUnit + offsetTop, scaledUnit, scaledUnit);
   }
 
-  lineLandscape(x0, y0, x1, y1) {
+  lineLandscape(x0: number, y0: number, x1: number, y1: number) {
     if (x0 > x1) {
       // eslint-disable-next-line no-param-reassign
       [x0, x1] = [x1, x0];
@@ -469,7 +506,7 @@ export class JsPaint {
     }
   }
 
-  linePortrait(x0, y0, x1, y1) {
+  linePortrait(x0: number, y0: number, x1: number, y1: number) {
     if (y0 > y1) {
       // eslint-disable-next-line no-param-reassign
       [x0, x1] = [x1, x0];
@@ -515,9 +552,7 @@ export class JsPaint {
 
     // TODO: Replace with a custom HTML modal:
 
-    // eslint-disable-next-line no-alert, no-restricted-globals
     const continueAndReplace = confirm(
-      // eslint-disable-next-line max-len
       'You will lose your current progress. Are you sure you want to proceed?',
     );
 
@@ -528,17 +563,22 @@ export class JsPaint {
 
   download() {
     this.canvas.toBlob(async (blob) => {
-      let uintArr = new Uint8Array(await blob.arrayBuffer());
+      if (!blob) return;
 
-      uintArr = addMetadata(uintArr, ImageUploadFields.devicePixelRatio, window.devicePixelRatio);
-      uintArr = addMetadata(uintArr, ImageUploadFields.lastModified, Date.now());
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const withRatio = addMetadata(bytes, ImageUploadFields.devicePixelRatio, String(window.devicePixelRatio));
+      const withTime = addMetadata(withRatio, ImageUploadFields.lastModified, String(Date.now()));
+      const png = new Uint8Array(withTime.byteLength);
 
-      const blobWithMetadata = new Blob([uintArr], { type: 'image/png' });
+      png.set(withTime);
 
-      const link = document.createElement('A');
+      const blobWithMetadata = new Blob([png], { type: 'image/png' });
 
-      // eslint-disable-next-line max-len
-      link.download = `${ FILENAMES[Math.floor(Math.random() * FILENAMES.length)] }${ FILENAME_ADJECTIVES[Math.floor(Math.random() * FILENAME_ADJECTIVES.length)] }.png`;
+      const link = document.createElement('a');
+      const filename = FILENAMES[Math.floor(Math.random() * FILENAMES.length)];
+      const adjective = FILENAME_ADJECTIVES[Math.floor(Math.random() * FILENAME_ADJECTIVES.length)];
+
+      link.download = `${ filename }${ adjective }.png`;
       link.href = URL.createObjectURL(blobWithMetadata);
       link.target = '_blank';
       link.click();
@@ -557,7 +597,7 @@ export class JsPaint {
 
   // DRAW (UPLOAD) IMAGE:
 
-  drawImage(canvas) {
+  drawImage(canvas: HTMLCanvasElement) {
     const { ctx, unit } = this;
 
     const roundedWidth = roundStep(canvas.width, unit);
@@ -592,7 +632,7 @@ export class JsPaint {
       'drawings/superhero-by-daniel-sheldon-compressed.png',
     ];
 
-    let randomIndex = 0;
+    let randomIndex: number;
 
     do {
       randomIndex = randomInt(0, preMadeImages.length - 1);
@@ -600,8 +640,8 @@ export class JsPaint {
 
     this.lastDrawingIndex = randomIndex;
 
-    const imageURL = preMadeImages[randomIndex];
-    const artistSlug = imageURL.split('-by-').pop().replace('-compressed.png', '');
+    const imageURL = preMadeImages[randomIndex] ?? preMadeImages[0] ?? '';
+    const artistSlug = (imageURL.split('-by-').pop() ?? '').replace('-compressed.png', '');
     const artistMetadataURL = `drawings/artists/${ artistSlug }/${ artistSlug }.json`;
     // const artistProfilePictureURL = `drawings/artists/${ artistSlug }/${ artistSlug }-profile-picture.jpeg`;
 
@@ -633,9 +673,9 @@ export class JsPaint {
     const initialX = Math.round(availableWidth / 2 - imageWidth / 2);
     const initialY = Math.round(startY / this.unit + availableHeight / 2 - imageHeight / 2);
 
-    let prevColor = null;
-    let prevX = null;
-    let prevY = null;
+    let prevColor: string | null = null;
+    let prevX: number | null = null;
+    let prevY: number | null = null;
     let paintedPixels = 0;
 
     // TODO: Add modem-like sound while this runs?
@@ -651,7 +691,7 @@ export class JsPaint {
         for (let x = 0; x < imageWidth; ++x) {
           const translatedX = initialX + x;
 
-          if (prevColor) {
+          if (prevColor != null && prevX != null && prevY != null) {
             this.setColor(prevColor);
             this.paintPixel(prevX, prevY);
           }
@@ -672,8 +712,7 @@ export class JsPaint {
               // AudioService.playFreq(50);
               // AudioService.resume();
 
-              // eslint-disable-next-line no-await-in-loop
-              await waitOneFrame(1);
+              await waitOneFrame();
 
               // AudioService.stop();
             }
@@ -689,17 +728,18 @@ export class JsPaint {
 
       // Paint last pixel in the right color:
 
-      this.setColor(prevColor);
-      this.paintPixel(prevX, prevY);
+      if (prevColor != null && prevX != null && prevY != null) {
+        this.setColor(prevColor);
+        this.paintPixel(prevX, prevY);
+      }
 
       // Show attribution:
 
-      this.attribution.show(artistInfo);
+      this.attribution.show(artistInfo as ArtistCredit);
 
-    } catch (err) {
-      if (err.name !== 'Aborted') {
-        // eslint-disable-next-line no-console
-        console.error(err);
+    } catch (error: unknown) {
+      if (!(error instanceof Error) || error.name !== 'Aborted') {
+        console.error(error);
       }
 
       // Drawing aborted, either because the the magic drawing button has been clicked again,

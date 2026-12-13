@@ -1,13 +1,23 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import clsx from 'clsx';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-import { AudioService } from '@/lib/audio';
-import { VibrationService } from '@/lib/vibration';
+import { useLinkEffect } from '../cyber-link/cyber-link.component';
+import linkStyles from '../cyber-link/cyber-link.module.scss';
 
-import { useLinkEffect } from '../link/link.component';
-import linkStyles from '../link/link.module.scss';
 import styles from './nav.module.scss';
+
+import { Link } from '@/components/common/link/link.component';
+import { VibrationService } from '@/lib/vibration';
+import { AudioService } from '@/lib/audio';
+
+const ONE_PAGE_LOVE_HEART = 'M44.78,14.85,29.18.74v0A14.47,14.47,0,0,0,22.59,6.6h0a.46.46,0,0,0,0,.08'
+  + 's0,0-.05-.08h0c-.55-.95-6-9.9-15.76-5.29C-2.84,5.83-1.65,18,6.8,26.09c7.76,7.42,'
+  + '13.93,12.61,15.73,13.24h0c1.8-.63,8-5.82,15.74-13.24a21.76,21.76,0,0,0,6.5-11.24Z';
+
+const ONE_PAGE_LOVE_HIGHLIGHT = 'M42.27,17.82c-7.52,0-13.33-5.27-13.33-13.65h2.69A10.66,10.66,0,0,0,'
+  + '42.27,14.82a10.8,10.8,0,0,0,3.27-.52l.92,2.85A13.6,13.6,0,0,1,42.27,17.82Z';
 
 interface NavProps {
   onMagic: () => void;
@@ -31,16 +41,17 @@ export function Nav({
   const logoRef = useRef<HTMLAnchorElement>(null);
   const [open, setOpen] = useState(false);
   const [rulerOn, setRulerOn] = useState(false);
-  const [vibrationOn, setVibrationOn] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
+  const vibrationOn = useSyncExternalStore(
+    VibrationService.subscribe,
+    () => VibrationService.enabled,
+    () => false,
+  );
+  const soundOn = useSyncExternalStore(
+    AudioService.subscribe,
+    () => AudioService.enabled,
+    () => false,
+  );
   const openRef = useRef(open);
-
-  openRef.current = open;
-
-  useEffect(() => {
-    setVibrationOn(VibrationService.enabled);
-    setSoundOn(AudioService.enabled);
-  }, []);
 
   const setMenu = (next: boolean) => {
     if (next === openRef.current) return;
@@ -96,12 +107,10 @@ export function Nav({
       if (id === 'vibration') {
         if (isChecked) VibrationService.disable();
         else VibrationService.enable();
-        setVibrationOn(!isChecked);
       }
       if (id === 'sound') {
         if (isChecked) AudioService.disable();
         else AudioService.enable();
-        setSoundOn(!isChecked);
       }
 
       if (id) VibrationService.vibrate(100);
@@ -118,49 +127,47 @@ export function Nav({
 
   return (
     <nav className={styles.root}>
-      <a
+      <Link
         ref={logoRef}
-        className={`${linkStyles.root} ${styles.logoLink}`}
+        className={clsx(linkStyles.root, styles.logoLink)}
         href="/"
         style={logo.style}
         onMouseEnter={logo.onMouseEnter}
         onMouseLeave={logo.onMouseLeave}
       >
         <img className={styles.logoImg} src="/logo/gmzcodes-t-e-64.png" width="64" height="64" alt="" />
-        <span className={`${linkStyles.underline} ${linkStyles.underlineHidden} ${styles.logoUnderline}`}>GMZcodes</span>
-        <span className={`${linkStyles.linkEffect} ${styles.logoLinkEffect}`} aria-hidden="true">GMZcodes</span>
-      </a>
+        <span className={clsx(linkStyles.underline, linkStyles.underlineHidden, styles.logoUnderline)}>GMZcodes</span>
+        <span className={clsx(linkStyles.linkEffect, styles.logoLinkEffect)} aria-hidden="true">GMZcodes</span>
+      </Link>
 
       <button type="button" className={styles.button} aria-label="Magic Drawing" onClick={onMagic}>
         <img className={styles.buttonIcon} src="/icons/magic-wand-t-e-32.gif" width="32" height="32" alt="" />
       </button>
 
-      <a
+      <Link
         className={styles.button}
-        target="_blank"
-        rel="noopener"
         href="https://onepagelove.com/gmzcodes"
         aria-label="Visit One Page Love's gmzcodes.com entry"
       >
-        <svg viewBox="0 0 46.46 39.33" className={`${styles.buttonIcon} ${styles.onePageLoveSvg}`}>
+        <svg viewBox="0 0 46.46 39.33" className={clsx(styles.buttonIcon, styles.onePageLoveSvg)}>
           <defs>
             <clipPath id="clip-path">
-              <path className="cls-1" d="M44.78,14.85,29.18.74v0A14.47,14.47,0,0,0,22.59,6.6h0a.46.46,0,0,0,0,.08s0,0-.05-.08h0c-.55-.95-6-9.9-15.76-5.29C-2.84,5.83-1.65,18,6.8,26.09c7.76,7.42,13.93,12.61,15.73,13.24h0c1.8-.63,8-5.82,15.74-13.24a21.76,21.76,0,0,0,6.5-11.24Z" />
+              <path className="cls-1" d={ONE_PAGE_LOVE_HEART} />
             </clipPath>
           </defs>
           <g>
-            <path className="cls-1" d="M44.78,14.85,29.18.74v0A14.47,14.47,0,0,0,22.59,6.6h0a.46.46,0,0,0,0,.08s0,0-.05-.08h0c-.55-.95-6-9.9-15.76-5.29C-2.84,5.83-1.65,18,6.8,26.09c7.76,7.42,13.93,12.61,15.73,13.24h0c1.8-.63,8-5.82,15.74-13.24a21.76,21.76,0,0,0,6.5-11.24Z" />
+            <path className="cls-1" d={ONE_PAGE_LOVE_HEART} />
             <g className="cls-2">
-              <path className="cls-3" d="M42.27,17.82c-7.52,0-13.33-5.27-13.33-13.65h2.69A10.66,10.66,0,0,0,42.27,14.82a10.8,10.8,0,0,0,3.27-.52l.92,2.85A13.6,13.6,0,0,1,42.27,17.82Z" />
+              <path className="cls-3" d={ONE_PAGE_LOVE_HIGHLIGHT} />
             </g>
             <path className="cls-4" d="M29.18.74h0A12.7,12.7,0,0,0,28.9,3.3,12.11,12.11,0,0,0,44.78,14.85Z" />
           </g>
         </svg>
-      </a>
+      </Link>
 
       <button
         type="button"
-        className={`${styles.button} ${styles.menuButton}`}
+        className={clsx(styles.button, styles.menuButton)}
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls="menu"
@@ -170,22 +177,38 @@ export function Nav({
           setMenu(!open);
         }}
       >
-        <div className={`${styles.icon} ${open ? styles.iconClose : ''}`} />
+        <div className={clsx(styles.icon, open && styles.iconClose)} />
       </button>
 
-      <div id="menu" className={`${styles.menuWrapper} ${open ? styles.menuOpen : ''}`} aria-labelledby="menuButton">
+      <div id="menu" className={clsx(styles.menuWrapper, open && styles.menuOpen)} aria-labelledby="menuButton">
         <div className={styles.menuScroll}>
           <ul className={styles.menu} role="menu">
             <li className={styles.li} role="none">
-              <button type="button" className={styles.action} id="clear" data-nav-action="" tabIndex={open ? 0 : -1} role="menuitem">
+              <button
+                type="button"
+                className={styles.action}
+                id="clear"
+                data-nav-action=""
+                tabIndex={open ? 0 : -1}
+                role="menuitem"
+              >
                 <span className={styles.actionTitle}>Clear Canvas</span>
                 <span className={styles.actionDescription}>Get rid of your atrocious creation and try again.</span>
               </button>
             </li>
             <li className={styles.li} role="none">
-              <button type="button" className={styles.action} id="download" data-nav-action="" tabIndex={open ? 0 : -1} role="menuitem">
+              <button
+                type="button"
+                className={styles.action}
+                id="download"
+                data-nav-action=""
+                tabIndex={open ? 0 : -1}
+                role="menuitem"
+              >
                 <span className={styles.actionTitle}>Download Canvas</span>
-                <span className={styles.actionDescription}>Get a copy of your masterpiece so that it can live forever.</span>
+                <span className={styles.actionDescription}>
+                  Get a copy of your masterpiece so that it can live forever.
+                </span>
               </button>
             </li>
             <li className={styles.li} role="none">
@@ -206,40 +229,66 @@ export function Nav({
               </label>
             </li>
             <li className={styles.li} role="none">
-              <button type="button" className={styles.action} role="menuitem" aria-checked={rulerOn} id="ruler" data-nav-action="" tabIndex={open ? 0 : -1}>
+              <button
+                type="button"
+                className={styles.action}
+                role="menuitem"
+                aria-checked={rulerOn}
+                id="ruler"
+                data-nav-action=""
+                tabIndex={open ? 0 : -1}
+              >
                 <span className={styles.actionTitle}>Focus Mode</span>
-                <span className={styles.actionDescription}>Hide all my personal information and focus on your creation.</span>
+                <span className={styles.actionDescription}>
+                  Hide all my personal information and focus on your creation.
+                </span>
               </button>
             </li>
             <li className={styles.li} role="none">
-              <button type="button" className={styles.action} role="menuitem" aria-checked={vibrationOn} id="vibration" data-nav-action="" tabIndex={open ? 0 : -1}>
+              <button
+                type="button"
+                className={styles.action}
+                role="menuitem"
+                aria-checked={vibrationOn}
+                id="vibration"
+                data-nav-action=""
+                tabIndex={open ? 0 : -1}
+              >
                 <span className={styles.actionTitle}>Vibration</span>
                 <span className={styles.actionDescription}>Some additional feedback is always nice.</span>
               </button>
             </li>
             <li className={styles.li} role="none">
-              <button type="button" className={styles.action} role="menuitem" aria-checked={soundOn} id="sound" data-nav-action="" tabIndex={open ? 0 : -1}>
+              <button
+                type="button"
+                className={styles.action}
+                role="menuitem"
+                aria-checked={soundOn}
+                id="sound"
+                data-nav-action=""
+                tabIndex={open ? 0 : -1}
+              >
                 <span className={styles.actionTitle}>Accessibility Sound</span>
-                <span className={styles.actionDescription}>Have you ever heard colors? Try now (better on desktop)!</span>
+                <span className={styles.actionDescription}>
+                  Have you ever heard colors? Try now (better on desktop)!
+                </span>
               </button>
             </li>
             <li className={styles.li} role="none">
-              <a
-                className={`${styles.githubLink} ${linkStyles.root}`}
+              <Link
+                className={clsx(styles.githubLink, linkStyles.root)}
                 data-nav-action=""
                 tabIndex={open ? 0 : -1}
                 href="https://github.com/Danziger/gmzcodes"
-                target="_blank"
-                rel="noopener"
                 title="Visit GitHub Repo"
                 style={github.style}
                 onMouseEnter={github.onMouseEnter}
                 onMouseLeave={github.onMouseLeave}
               >
                 <img className={styles.githubLinkIcon} src="/icons/github-t-e-16.png" width="16" height="16" alt="" />
-                <span className={`${linkStyles.underline} ${linkStyles.underlineHidden}`}>GitHub</span>
-                <span className={`${linkStyles.linkEffect} ${styles.githubLinkEffect}`} aria-hidden="true">GitHub</span>
-              </a>
+                <span className={clsx(linkStyles.underline, linkStyles.underlineHidden)}>GitHub</span>
+                <span className={clsx(linkStyles.linkEffect, styles.githubLinkEffect)} aria-hidden="true">GitHub</span>
+              </Link>
             </li>
           </ul>
         </div>

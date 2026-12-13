@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import libsIndex from '@/styles/libs-index.module.scss';
 import styles from '@/styles/site-page.module.scss';
 
@@ -33,11 +35,13 @@ export function LibsPage() {
               {' · '}
               {lib.status}
             </p>
-            {lib.docsPath ? <a href={lib.docsPath}>Documentation →</a> : <span>See package README on npm/GitHub</span>}
+            {lib.docsPath
+              ? <Link href={lib.docsPath}>Documentation →</Link>
+              : <span>See package README on npm/GitHub</span>}
           </li>
         ))}
       </ul>
-      <p className={styles.nav}><a href="/">← Home</a></p>
+      <p className={styles.nav}><Link href="/">← Home</Link></p>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { MutableRefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 
 export type UseRequestAnimationFrameParams = Parameters<typeof useRequestAnimationFrame>;
 export type UseRequestAnimationFrameReturn = ReturnType<typeof useRequestAnimationFrame>;
@@ -9,7 +9,7 @@ export type UseRequestAnimationFrameReturn = ReturnType<typeof useRequestAnimati
 export function useRequestAnimationFrame(
   callback: () => void,
   isRunning: boolean = true,
-): MutableRefObject<number | null> {
+): RefObject<number | null> {
   const rafRef = useRef<number | null>(null);
   const callbackRef = useRef(callback);
 

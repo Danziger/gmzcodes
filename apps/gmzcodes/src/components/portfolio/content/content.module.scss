@@ -4,7 +4,7 @@
   position: relative;
   padding: 48px 0;
   margin: 0 0 auto;
-  font-family: 'Josefin Sans', sans-serif;
+  font-family: var(--font-josefin), sans-serif;
   font-size: 18px;
   line-height: 1.25;
   transition: opacity linear 250ms;
@@ -22,7 +22,7 @@
 
 .name {
   display: block;
-  font-family: Cardo, serif;
+  font-family: var(--font-cardo), serif;
   line-height: 1;
   font-size: 32px;
 
@@ -38,9 +38,4 @@
   padding-top: 16px;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.5em;
-  row-gap: 0.25em;
-}
+// .links { }

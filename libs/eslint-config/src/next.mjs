@@ -3,6 +3,7 @@ import globals from 'globals';
 
 import base, { sharedRules } from './base.mjs';
 import layout from './layout.mjs';
+import { typeScriptLanguage } from './typescript.mjs';
 
 export default [
   ...base,
@@ -18,5 +19,6 @@ export default [
     plugins: { 'import-x': importX },
     rules: sharedRules,
   },
+  typeScriptLanguage,
   ...layout,
 ];

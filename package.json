@@ -17,8 +17,8 @@
     "dev": "nx dev gmzcodes",
     "build": "nx build gmzcodes",
     "preview": "nx preview gmzcodes",
-    "lint": "oxlint && eslint .",
-    "lint:fix": "oxlint --fix && eslint . --fix",
+    "lint": "oxlint && eslint . && stylelint \"**/*.scss\"",
+    "lint:fix": "oxlint --fix && eslint . --fix && stylelint \"**/*.scss\" --fix",
     "test": "nx run-many -t test",
     "deploy": "nx build gmzcodes && gh-pages -d apps/gmzcodes/out",
     "release": "nx release",
@@ -33,11 +33,14 @@
     "@nx/js": "24.0.6",
     "@nx/vite": "24.0.6",
     "@nx/workspace": "24.0.6",
+    "@stylistic/stylelint-plugin": "^6.0.1",
     "eslint": "^10.15.0",
     "eslint-plugin-oxlint": "^1.94.0",
     "gh-pages": "^6.3.0",
     "nx": "24.0.6",
     "oxlint": "^1.94.0",
+    "stylelint": "^18.1.0",
+    "stylelint-config-standard-scss": "^18.0.0",
     "typescript": "^6.0.3"
   }
 }

@@ -1,8 +1,8 @@
 import { getMetadata } from 'meta-png';
 
-import type { JsPaint } from '@/components/portfolio/js-paint/js-paint';
-
 import { ImageUploadFields } from './image-upload.constants';
+
+import type { JsPaint } from '@/components/portfolio/js-paint/js-paint';
 
 interface UploadMetadata {
   devicePixelRatio: number | null;
@@ -62,7 +62,7 @@ export async function drawUploadedImage(imageFile: File, jsPaint: JsPaint) {
   const imageSrc = URL.createObjectURL(imageFile);
   const imagePromise = loadImage(imageSrc);
   const metadataPromise = fetch(imageSrc).then(async (response) => {
-    if (!response.ok) throw new Error(`HTTP error, status = ${response.status}`);
+    if (!response.ok) throw new Error(`HTTP error, status = ${ response.status }`);
 
     const bytes = new Uint8Array(await response.arrayBuffer());
 

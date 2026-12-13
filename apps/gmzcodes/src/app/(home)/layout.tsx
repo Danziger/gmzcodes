@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react';
+
+import { Document } from '@/components/document/document.component';
+import { metadata, viewport } from '@/components/document/document.constants';
+import appStyles from '@/components/portfolio/app/app.module.scss';
+
+export { metadata, viewport };
+
+// body exists once this runs. Same cursor check as HAS_CURSOR in browser.constants.ts.
+const activeHoverScript = `
+(() => {
+  let hasCursor = false;
+  const hasTouch = navigator.maxTouchPoints > 0
+    || 'ontouchstart' in window
+    || (typeof DocumentTouch === 'function' && document instanceof DocumentTouch);
+
+  try {
+    hasCursor = !navigator.userAgentData?.mobile && !window.matchMedia('(hover: none)').matches;
+  } catch (err) {
+    hasCursor = !hasTouch;
+  }
+
+  if (hasCursor) document.body.setAttribute('data-app-hover', '');
+})();
+`.trim();
+
+export default function HomeLayout({ children }: { children: ReactNode }) {
+  return (
+    <Document bodyClassName={appStyles.root} bodyScript={activeHoverScript}>
+      {children}
+    </Document>
+  );
+}

@@ -98,7 +98,7 @@ export default [
 ];
 ```
 
-`typescript` extends `node`. It adds TypeScript correctness and does not include React or Next.js.
+`typescript` extends `node`. Oxlint adds TypeScript correctness. The ESLint preset parses `.ts` and `.tsx` so style rules can run, and it does not include React or Next.js.
 
 ## Shared layers
 
@@ -109,7 +109,7 @@ ESLint (`src/`) and oxlint (`oxlint/`) use the same preset names:
 | `base` | — | Shared rules, no environment |
 | `node` | `base` | Node globals |
 | `browser` | `base` | Browser globals |
-| `typescript` | `node` | TypeScript correctness on oxlint. The ESLint file re-exports `node`. |
+| `typescript` | `node` | TypeScript correctness on oxlint. The ESLint preset parses TypeScript and does not enable type-aware rules. |
 | `react` | `browser` on ESLint, `typescript` on oxlint | Browser environment, plus React and jsx-a11y on oxlint. ESLint warns on unit file names and layer imports. |
 | `next` | `react` | Node and browser globals, plus the Next.js plugin on oxlint. ESLint warns on unit file names and layer imports. |
 
@@ -151,13 +151,15 @@ Cursor reads that root file. It does not open markdown inside `node_modules` on 
 ## Stylelint
 
 ```bash
-pnpm add -D stylelint stylelint-config-standard-scss
+pnpm add -D stylelint stylelint-config-standard-scss @stylistic/stylelint-plugin
 ```
 
 ```js
 // stylelint.config.mjs
 export { default } from '@gmzcodes/eslint-config/stylelint';
 ```
+
+Indentation is 2 spaces, matching the EditorConfig preset. Formatting rules that Stylelint removed in version 16 come from `@stylistic/stylelint-plugin`, under the `@stylistic/scss` namespace.
 
 ## EditorConfig
 

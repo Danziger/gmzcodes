@@ -6,7 +6,12 @@ function storedEnabled() {
   return localStorage.getItem(STORAGE_KEY) === 'true';
 }
 
+type Listener = () => void;
+
 class AudioController {
+
+  listeners = new Set<Listener>();
+
   context: AudioContext | null = null;
 
   currentOscillator: OscillatorNode | null = null;
@@ -16,6 +21,18 @@ class AudioController {
   enabled = storedEnabled();
 
   resetOscillator = true;
+
+  subscribe = (listener: Listener) => {
+    this.listeners.add(listener);
+
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  notify() {
+    this.listeners.forEach((listener) => listener());
+  }
 
   createCurrentOscillator(frequency = 100) {
     const context = this.context ?? new window.AudioContext();
@@ -63,6 +80,7 @@ class AudioController {
   enable() {
     localStorage.setItem(STORAGE_KEY, 'true');
     this.enabled = true;
+    this.notify();
   }
 
   disable() {
@@ -70,7 +88,10 @@ class AudioController {
     this.enabled = false;
 
     if (this.currentOscillator) this.currentOscillator.disconnect();
+
+    this.notify();
   }
+
 }
 
 export const AudioService = new AudioController();

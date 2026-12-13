@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 
 import styles from './drop-zone.module.scss';
@@ -69,7 +70,7 @@ export const DropZone = forwardRef<DropZoneHandle, DropZoneProps>(function DropZ
       >
         <p><strong>Drop an image to upload.</strong></p>
       </div>
-      <div className={`${styles.root} ${styles.hasError}`} hidden={!error}>
+      <div className={clsx(styles.root, styles.hasError)} hidden={!error}>
         <p><strong>Invalid file.</strong></p>
         <p>Try again with a different image or image type (e.g. PNG, JPG...).</p>
         <button type="button" className={styles.closeErrorButton} onClick={() => { setError(false); onResume(); }}>

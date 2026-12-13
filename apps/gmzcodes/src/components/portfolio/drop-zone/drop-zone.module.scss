@@ -6,7 +6,7 @@
   position: fixed;
   inset: 0;
   transform: translateZ(0);
-  background: rgba(255, 255, 255, 0.75);
+  background: rgb(255, 255, 255, 0.75);
   backdrop-filter: blur(16px);
   z-index: 50;
   padding: 24px;
@@ -43,11 +43,10 @@
 .closeErrorButton {
   padding: 16px 12px 12px;
   background: red;
-  box-shadow: 0 0 24px 4px rgba(255, 0, 0, 0.25);
+  box-shadow: 0 0 24px 4px rgb(255, 0, 0, 0.25);
   margin-top: 16px;
   color: white;
   font-size: 16px;
   text-transform: uppercase;
-  font-weight: bold;
   line-height: 1;
 }

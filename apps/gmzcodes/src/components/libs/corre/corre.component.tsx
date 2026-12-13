@@ -8,7 +8,7 @@ import {
   useRAF,
 } from '@gmzcodes/corre';
 
-import styles from './corre-docs.module.scss';
+import styles from './corre.module.scss';
 
 function TimeoutDemo() {
   const [message, setMessage] = useState('Waiting…');

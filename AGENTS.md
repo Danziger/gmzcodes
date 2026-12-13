@@ -2,14 +2,14 @@
 
 ## Lint
 
-Run oxlint, then ESLint:
+Run oxlint, then ESLint, then Stylelint:
 
 ```bash
 pnpm lint
 pnpm lint:fix
 ```
 
-Oxlint owns correctness. ESLint owns style and `import-x/order`.
+Oxlint owns correctness. ESLint owns JavaScript style and `import-x/order`. Stylelint owns SCSS.
 
 Do not enable the same rule in both tools. `eslint-plugin-oxlint` is last in `eslint.config.mjs` and turns off the overlap from `.oxlintrc.json`.
 

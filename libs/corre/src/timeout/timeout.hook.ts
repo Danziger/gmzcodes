@@ -1,4 +1,4 @@
-import { MutableRefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 
 export type UseTimeoutParams = Parameters<typeof useTimeout>;
 export type UseTimeoutReturn = ReturnType<typeof useTimeout>;
@@ -10,7 +10,7 @@ export function useTimeout(
   callback: () => void,
   delay: number | null,
   deps: React.DependencyList = [],
-): MutableRefObject<number | null> {
+): RefObject<number | null> {
   const timeoutRef = useRef<number | null>(null);
   const callbackRef = useRef(callback);
 
@@ -29,7 +29,7 @@ export function useTimeout(
     }
 
     return undefined;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- caller-supplied deps
   }, [delay, ...deps]);
 
   return timeoutRef;

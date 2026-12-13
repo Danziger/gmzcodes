@@ -28,7 +28,7 @@ const sharedRules = {
   'no-bitwise': 'off',
   'no-case-declarations': 'off',
   indent: ['error', 2, { SwitchCase: 1 }],
-  'linebreak-style': ['error', 'windows'],
+  'linebreak-style': ['error', 'unix'],
   'object-curly-newline': ['error', { multiline: true, consistent: true }],
   'no-param-reassign': ['error', { props: false }],
   'operator-linebreak': ['error', 'before'],

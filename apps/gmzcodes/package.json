@@ -6,6 +6,7 @@
   "dependencies": {
     "@gmzcodes/corre": "workspace:*",
     "@gmzcodes/eslint-config": "workspace:*",
+    "clsx": "^2.1.1",
     "meta-png": "^1.0.6",
     "next": "^16.4.2",
     "react": "^19.3.1",

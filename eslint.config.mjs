@@ -11,7 +11,7 @@ export default defineConfig([
     '**/.next/**',
     '**/old/**',
     '**/coverage/**',
-    'next-env.d.ts',
+    '**/next-env.d.ts',
   ]),
   ...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
 ]);

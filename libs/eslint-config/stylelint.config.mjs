@@ -1,22 +1,34 @@
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard-scss'],
+  plugins: ['@stylistic/stylelint-plugin'],
+  ignoreFiles: [
+    '**/node_modules/**',
+    '**/.next/**',
+    '**/dist/**',
+    '**/out/**',
+    '**/coverage/**',
+  ],
   rules: {
-    indentation: 4,
+    // Indentation, quotes, and line length left Stylelint core. The SCSS copies live on the stylistic plugin.
+    '@stylistic/scss/indentation': 2,
+    '@stylistic/scss/string-quotes': 'single',
+    '@stylistic/scss/max-line-length': 160,
+    'comment-empty-line-before': 'never',
+    'number-max-precision': null,
     'max-nesting-depth': 4,
     'selector-max-id': 1,
-    'comment-empty-line-before': 'never',
-    'string-quotes': 'single',
     'color-function-notation': 'legacy',
     'custom-property-pattern': null,
     'scss/dollar-variable-pattern': null,
     'alpha-value-notation': 'number',
     'scss/comment-no-empty': null,
     'scss/no-global-function-names': null,
-    'max-line-length': 160,
     'no-descending-specificity': null,
     'selector-class-pattern': null,
-    'number-max-precision': null,
     'block-no-empty': null,
+    // CSS modules. :global / :local and composes are not plain CSS.
+    'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global', 'local'] }],
+    'property-no-unknown': [true, { ignoreProperties: ['composes'] }],
   },
 };

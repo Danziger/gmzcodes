@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process';
+
 import type { NextConfig } from 'next';
 
 const COMMIT_HASH = (() => {

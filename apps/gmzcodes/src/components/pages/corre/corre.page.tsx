@@ -1,4 +1,6 @@
-import { CorreDocs } from '@/components/libs/corre/corre-docs.component';
+import Link from 'next/link';
+
+import { CorreDocs } from '@/components/libs/corre/corre.component';
 import styles from '@/styles/site-page.module.scss';
 
 export function CorrePage() {
@@ -8,9 +10,9 @@ export function CorrePage() {
       <p>Declaratively control how and when your code is executed. React hooks for timers and animation frames.</p>
       <CorreDocs />
       <p className={styles.nav}>
-        <a href="/libs">← Libs</a>
+        <Link href="/libs">← Libs</Link>
         {' · '}
-        <a href="/">Home</a>
+        <Link href="/">Home</Link>
       </p>
     </main>
   );

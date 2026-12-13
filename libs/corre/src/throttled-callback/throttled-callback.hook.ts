@@ -30,7 +30,7 @@ export function useThrottledCallback<A extends unknown[]>(
 
   useEffect(() => {
     window.clearTimeout(timeoutRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- caller-supplied deps
   }, [...deps, delay]);
 
   return useCallback((...args: A) => {
@@ -48,6 +48,6 @@ export function useThrottledCallback<A extends unknown[]>(
     } else {
       timeoutRef.current = window.setTimeout(invoke, Math.max(delay - elapsed, 0));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/use-memo, react-hooks/exhaustive-deps -- caller-supplied deps
   }, [...deps, makeResponsive, delay]);
 }
