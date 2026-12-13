@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useLinkEffect } from '../cyber-link/cyber-link.component';
 import linkStyles from '../cyber-link/cyber-link.module.scss';
@@ -53,14 +53,14 @@ export function Nav({
   );
   const openRef = useRef(open);
 
-  const setMenu = (next: boolean) => {
+  const setMenu = useCallback((next: boolean) => {
     if (next === openRef.current) return;
 
     VibrationService.vibrate(100);
     openRef.current = next;
     setOpen(next);
     onMenu(next);
-  };
+  }, [onMenu]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -123,7 +123,7 @@ export function Nav({
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('click', onClick);
     };
-  }, [open, onClear, onDownload, onRuler]);
+  }, [open, onClear, onDownload, onRuler, setMenu]);
 
   return (
     <nav className={styles.root}>
