@@ -1,6 +1,6 @@
 'use client';
 
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react';
 
 import styles from './drop-zone.module.scss';
