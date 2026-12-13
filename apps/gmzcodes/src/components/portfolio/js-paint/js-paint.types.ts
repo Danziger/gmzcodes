@@ -1,8 +1,8 @@
 export interface ArtistCredit {
   name: string;
   surname: string;
-  websiteURL: string;
-  instagramURL?: string;
+  websiteURL: `https://${ string }`;
+  instagramURL?: `https://${ string }`;
 }
 
 export interface PaintCursor {

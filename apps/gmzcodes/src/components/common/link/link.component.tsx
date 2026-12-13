@@ -1,8 +1,11 @@
 import NextLink from 'next/link';
 import { forwardRef, type ComponentProps } from 'react';
 
+import type { HttpsStringOrInternalPath } from './link.types';
+import { isExternalHref, withExternalSource } from './link.utils';
+
 type LinkProps = Omit<ComponentProps<'a'>, 'href' | 'ref'> & {
-  href: string;
+  href: HttpsStringOrInternalPath;
   replace?: ComponentProps<typeof NextLink>['replace'];
   scroll?: ComponentProps<typeof NextLink>['scroll'];
   shallow?: ComponentProps<typeof NextLink>['shallow'];
@@ -11,10 +14,6 @@ type LinkProps = Omit<ComponentProps<'a'>, 'href' | 'ref'> & {
   onNavigate?: ComponentProps<typeof NextLink>['onNavigate'];
   transitionTypes?: ComponentProps<typeof NextLink>['transitionTypes'];
 };
-
-function isExternalHref(href: string): boolean {
-  return /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href);
-}
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({
   href,
@@ -30,6 +29,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({
   ...anchorProps
 }, ref) {
   const external = isExternalHref(href);
+  const resolvedHref = external ? withExternalSource(href) : href;
   const resolvedTarget = target ?? (external ? '_blank' : undefined);
   const resolvedRel = rel ?? (resolvedTarget === '_blank' ? 'noopener' : undefined);
 
@@ -38,7 +38,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({
       <a
         {...anchorProps}
         ref={ref}
-        href={href}
+        href={resolvedHref}
         target={resolvedTarget}
         rel={resolvedRel}
       />
@@ -49,7 +49,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({
     <NextLink
       {...anchorProps}
       ref={ref}
-      href={href}
+      href={resolvedHref}
       target={resolvedTarget}
       rel={resolvedRel}
       replace={replace}
