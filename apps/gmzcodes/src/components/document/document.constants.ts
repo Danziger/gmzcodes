@@ -38,25 +38,39 @@ export const viewportHeightScript = `
 })();
 `.trim();
 
+const ogImage = {
+  url: 'https://gmzcodes.com/og.png',
+  width: 1200,
+  height: 630,
+  alt: title,
+} as const;
+
+// Partial openGraph replaces the parent object, so each route repeats type and images.
+export function routeMetadata(pathname: `/${ string }`, pageTitle?: string): Metadata {
+  return {
+    ...(pageTitle ? { title: pageTitle } : {}),
+    alternates: { canonical: pathname },
+    openGraph: {
+      type: 'website',
+      url: pathname,
+      images: [ogImage],
+    },
+  };
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://gmzcodes.com'),
   title,
   description,
   authors: [{ name: 'Dani Gámez Franco', url: 'https://gmzcodes.com' }],
-  alternates: { canonical: '/' },
   manifest: '/manifest.json',
   openGraph: {
     type: 'website',
-    title,
-    description,
-    url: 'https://gmzcodes.com/',
-    images: [{ url: 'https://gmzcodes.com/og.png', width: 1200, height: 630, alt: title }],
+    images: [ogImage],
   },
   twitter: {
     card: 'summary_large_image',
-    title,
-    description,
-    images: ['https://gmzcodes.com/og.png'],
+    images: [ogImage.url],
     creator: '@gmzcodes',
   },
   icons: {

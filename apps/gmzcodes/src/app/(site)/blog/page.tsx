@@ -1,11 +1,7 @@
-import type { Metadata } from 'next';
-
 import { BlogPage } from '@/components/pages/blog/blog.page';
+import { routeMetadata } from '@/components/document/document.constants';
 
-export const metadata: Metadata = {
-  title: 'Blog - GMZcodes',
-  alternates: { canonical: '/blog' },
-};
+export const metadata = routeMetadata('/blog', 'Blog - GMZcodes');
 
 export default function Page() {
   return <BlogPage />;
