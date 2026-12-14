@@ -95,8 +95,3 @@ export const filenameParser = {
     };
   },
 };
-
-export const filenamePlugin = {
-  meta: { name: 'layout' },
-  rules: { filename: filenameRule },
-};

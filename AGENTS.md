@@ -20,3 +20,9 @@ This repo uses the Next.js pair: `@gmzcodes/eslint-config/next` and `oxlint/next
 Follow `node_modules/@gmzcodes/eslint-config/ARCHITECTURE.md`.
 
 The source file is [`libs/eslint-config/ARCHITECTURE.md`](libs/eslint-config/ARCHITECTURE.md).
+
+## Components and styles
+
+- When a component needs to be connected to the store using a wrapper (e.g. Mobx), export the raw component as `ExampleComponent`, then `export const Example = observer(ExampleComponent)`. The same split applies to a similar wrapper. ESLint errors on an imported MobX `observer`, including `namespace.observer(...)`.
+- CSS module class names are camelCase. BEM, SMACSS, kebab-case, and snake_case are unused.
+- Conditional classes use `clsx`. Variants use `class-variance-authority`.

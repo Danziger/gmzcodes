@@ -110,8 +110,8 @@ ESLint (`src/`) and oxlint (`oxlint/`) use the same preset names:
 | `node` | `base` | Node globals |
 | `browser` | `base` | Browser globals |
 | `typescript` | `node` | TypeScript correctness on oxlint. The ESLint preset parses TypeScript and does not enable type-aware rules. |
-| `react` | `browser` on ESLint, `typescript` on oxlint | Browser environment, plus React and jsx-a11y on oxlint. ESLint warns on unit file names and layer imports. |
-| `next` | `react` | Node and browser globals, plus the Next.js plugin on oxlint. ESLint warns on unit file names and layer imports. |
+| `react` | `browser` on ESLint, `typescript` on oxlint | Browser environment, plus React and jsx-a11y on oxlint. ESLint errors on unit file names and layer imports. |
+| `next` | `react` | Node and browser globals, plus the Next.js plugin on oxlint. ESLint errors on unit file names and layer imports. |
 
 To add a project rule, append it after the preset and before `eslint-plugin-oxlint`:
 
@@ -138,7 +138,9 @@ File layout, suffixes, and import boundaries live in [`ARCHITECTURE.md`](ARCHITE
 node_modules/@gmzcodes/eslint-config/ARCHITECTURE.md
 ```
 
-The React and Next ESLint presets warn on those rules. They match no files until `components/` or `domain/` exists. The plain TypeScript preset does not include them.
+The React and Next ESLint presets error on those rules. They match no files until `components/` or `domain/` exists. The plain TypeScript preset does not include them.
+
+Those presets also error when an imported MobX `observer` wraps an inline function, including `mobx.observer(...)`. Export the raw component as `ComparisonComponent`, then `export const Comparison = observer(ComparisonComponent)`. A similar wrapper keeps that split and is not linted.
 
 A consuming repo's root `AGENTS.md` starts with this line. Product-specific notes stay after it, in that repo:
 
@@ -159,7 +161,7 @@ pnpm add -D stylelint stylelint-config-standard-scss @stylistic/stylelint-plugin
 export { default } from '@gmzcodes/eslint-config/stylelint';
 ```
 
-Indentation is 2 spaces, matching the EditorConfig preset. Formatting rules that Stylelint removed in version 16 come from `@stylistic/stylelint-plugin`, under the `@stylistic/scss` namespace.
+Indentation is 2 spaces, matching the EditorConfig preset. Formatting rules that Stylelint removed in version 16 come from `@stylistic/stylelint-plugin`, under the `@stylistic/scss` namespace. Class selectors are camelCase (`selector-class-pattern`) so a CSS module can export `styles.logoLink`.
 
 ## EditorConfig
 

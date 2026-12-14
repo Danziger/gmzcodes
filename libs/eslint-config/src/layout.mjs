@@ -1,7 +1,16 @@
 import js from '@eslint/js';
 
 import { sharedRules } from './base.mjs';
-import { filenameParser, filenamePlugin } from './filename.mjs';
+import { filenameParser, filenameRule } from './filename.mjs';
+import { observerRule } from './observer.mjs';
+
+const layoutPlugin = {
+  meta: { name: 'layout' },
+  rules: {
+    filename: filenameRule,
+    observer: observerRule,
+  },
+};
 
 const CODE = '**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}';
 const STYLE = '**/*.scss';
@@ -49,34 +58,41 @@ const repositoryPatterns = [
 const layout = [
   {
     files: [`**/components/${ CODE }`, `**/domain/${ CODE }`],
-    plugins: { layout: filenamePlugin },
+    plugins: { layout: layoutPlugin },
     rules: {
-      'layout/filename': 'warn',
+      'layout/filename': 'error',
     },
   },
   {
     files: [`**/components/${ STYLE }`, `**/domain/${ STYLE }`],
-    plugins: { layout: filenamePlugin },
+    plugins: { layout: layoutPlugin },
     languageOptions: {
       parser: filenameParser,
     },
     rules: {
       ...disabled(js.configs.recommended.rules),
       ...disabled(sharedRules),
-      'layout/filename': 'warn',
+      'layout/filename': 'error',
+    },
+  },
+  {
+    files: ['**/*.{jsx,tsx}'],
+    plugins: { layout: layoutPlugin },
+    rules: {
+      'layout/observer': 'error',
     },
   },
   {
     files: [`**/domain/${ CODE }`],
     ignores: ['**/domain/i18n/locale/**'],
     rules: {
-      'no-restricted-imports': ['warn', { patterns: domainPatterns }],
+      'no-restricted-imports': ['error', { patterns: domainPatterns }],
     },
   },
   {
     files: [`**/domain/i18n/locale/${ CODE }`],
     rules: {
-      'no-restricted-imports': ['warn', { patterns: localePatterns }],
+      'no-restricted-imports': ['error', { patterns: localePatterns }],
     },
   },
   {
@@ -88,14 +104,14 @@ const layout = [
       '**/*.handlers.ts',
     ],
     rules: {
-      'no-restricted-imports': ['warn', { patterns: repositoryPatterns }],
+      'no-restricted-imports': ['error', { patterns: repositoryPatterns }],
     },
   },
   {
     files: [`**/components/common/${ CODE }`],
     ignores: ['**/*.store.ts', '**/*.service.ts', '**/*.handlers.ts'],
     rules: {
-      'no-restricted-imports': ['warn', { patterns: [...pagesPatterns, ...repositoryPatterns] }],
+      'no-restricted-imports': ['error', { patterns: [...pagesPatterns, ...repositoryPatterns] }],
     },
   },
   {
@@ -105,7 +121,7 @@ const layout = [
       '**/components/common/**/*.handlers.ts',
     ],
     rules: {
-      'no-restricted-imports': ['warn', { patterns: pagesPatterns }],
+      'no-restricted-imports': ['error', { patterns: pagesPatterns }],
     },
   },
 ];

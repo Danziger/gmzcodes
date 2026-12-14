@@ -25,7 +25,9 @@ const stylelintConfig = {
     'scss/comment-no-empty': null,
     'scss/no-global-function-names': null,
     'no-descending-specificity': null,
-    'selector-class-pattern': null,
+    // CSS modules. The class is camelCase so the module exports styles.logoLink.
+    // Kebab-case, snake_case, BEM, and SMACSS prefixes are invalid.
+    'selector-class-pattern': '^[a-z][a-zA-Z0-9]*$',
     'block-no-empty': null,
     // CSS modules. :global / :local and composes are not plain CSS.
     'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global', 'local'] }],

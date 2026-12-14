@@ -168,15 +168,15 @@ export function Nav({
         <svg viewBox="0 0 46.46 39.33" className={clsx(styles.buttonIcon, styles.onePageLoveSvg)}>
           <defs>
             <clipPath id="clip-path">
-              <path className="cls-1" d={ONE_PAGE_LOVE_HEART} />
+              <path className={styles.cls1} d={ONE_PAGE_LOVE_HEART} />
             </clipPath>
           </defs>
           <g>
-            <path className="cls-1" d={ONE_PAGE_LOVE_HEART} />
-            <g className="cls-2">
-              <path className="cls-3" d={ONE_PAGE_LOVE_HIGHLIGHT} />
+            <path className={styles.cls1} d={ONE_PAGE_LOVE_HEART} />
+            <g className={styles.cls2}>
+              <path className={styles.cls3} d={ONE_PAGE_LOVE_HIGHLIGHT} />
             </g>
-            <path className="cls-4" d="M29.18.74h0A12.7,12.7,0,0,0,28.9,3.3,12.11,12.11,0,0,0,44.78,14.85Z" />
+            <path className={styles.cls4} d="M29.18.74h0A12.7,12.7,0,0,0,28.9,3.3,12.11,12.11,0,0,0,44.78,14.85Z" />
           </g>
         </svg>
       </Link>

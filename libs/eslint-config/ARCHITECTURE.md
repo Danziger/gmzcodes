@@ -1,6 +1,6 @@
 # Architecture
 
-Shared file layout for Next.js and Vite + React apps. The React and Next ESLint presets warn when a file under `components/` or `domain/` breaks these names, and when an import crosses a layer boundary.
+Shared file layout for Next.js and Vite + React apps. The React and Next ESLint presets error when a file under `components/` or `domain/` breaks these names, or when an import crosses a layer boundary.
 
 Code depends downward. [Feature-Sliced Design](https://feature-sliced.design/docs/reference/layers) is the source of that direction. Its longer list (`widgets`, `features`, `entities`) is not part of this layout.
 
@@ -103,16 +103,60 @@ This shape is the same for MobX, Valtio, or Jotai, and for a project with or wit
 - **Handlers.** In the backend repo, `session.handlers.ts` is the function a route runs. It checks `session.schemas.ts` and calls `session.service.ts`.
 - **Task runner.** This package does not choose Nx or Turborepo.
 
+## Components
+
+The file exports the raw component, then the wrapped one. The raw name is the component name plus `Component`. The wrapped name is the component name. That wrapped value is what the rest of the app renders.
+
+Any store wrapper receives the raw component. `export const Comparison = observer(function Comparison() {` is rejected.
+
+```tsx
+export function ComparisonComponent() {
+  return null;
+}
+
+export const Comparison = observer(ComparisonComponent);
+```
+
+The React and Next presets error only for an imported MobX `observer`, including `mobx.observer(...)`: an inline function, a raw name that does not match, or a raw component that is not exported. A similar wrapper keeps this same split and is not linted.
+
+## Styles
+
+A unit's styles live in `name.module.scss`. Class selectors are camelCase, so the module exports `styles.logoLink`. Stylelint checks this with `selector-class-pattern`.
+
+CSS modules already scope the class to the file. BEM, SMACSS, kebab-case, and snake_case are unused.
+
+`clsx` joins conditional classes. `class-variance-authority` describes variants. Both take classes from the module.
+
+```tsx
+import { clsx } from 'clsx';
+import { cva } from 'class-variance-authority';
+
+import styles from './comparison.module.scss';
+
+const comparison = cva(styles.root, {
+  variants: {
+    tone: {
+      quiet: styles.quiet,
+      loud: styles.loud,
+    },
+  },
+});
+
+export function ComparisonComponent({ tone, open }: ComparisonProps) {
+  return <section className={clsx(comparison({ tone }), open && styles.open)} />;
+}
+```
+
 ## Import boundaries
 
-The React and Next presets warn on these imports:
+The React and Next presets error on these imports:
 
 - `domain/**`, except `domain/i18n/locale/**`: no `@/components`, `@/components/**`, `@/app`, or `@/app/**`.
 - `domain/i18n/locale/**`: `@/components` imports only under `**/t/**`. No `@/app`.
 - `components/common/**`: no `@/components/pages` or `@/components/pages/**`.
 - `components/**`, except `*.store.ts`, `*.service.ts`, and `*.handlers.ts`: no import whose path ends in `.repository`. Components read stores.
 
-The filename rule warns under `components/` and `domain/` when a file name is off the list above. It does not require a bare `name.ts` when another primary file is present. Both rules are warnings. Until those folders exist, they match no files.
+The filename rule errors under `components/` and `domain/` when a file name is off the list above. It does not require a bare `name.ts` when another primary file is present. Until those folders exist, they match no files.
 
 ## llms.txt
 
