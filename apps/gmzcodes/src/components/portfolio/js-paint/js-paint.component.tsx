@@ -1,16 +1,10 @@
 'use client';
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { JsPaint } from './js-paint';
 import styles from './js-paint.module.scss';
-import type { JsPaintOptions } from './js-paint.types';
-
-type PaintBindings = Omit<JsPaintOptions, 'canvas' | 'contentRoot' | 'footerRoot'> & {
-  contentRoot: RefObject<HTMLElement | null>;
-  footerRoot: RefObject<HTMLElement | null>;
-  onReady: (paint: JsPaint) => void;
-};
+import type { PaintBindings } from './js-paint.types';
 
 export function JsPaintCanvas({
   contentRoot,

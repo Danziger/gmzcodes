@@ -1,19 +1,8 @@
 import NextLink from 'next/link';
-import { forwardRef, type ComponentProps } from 'react';
+import { forwardRef } from 'react';
 
-import type { HttpsStringOrInternalPath } from './link.types';
+import type { LinkProps } from './link.types';
 import { isExternalHref, withExternalSource } from './link.utils';
-
-type LinkProps = Omit<ComponentProps<'a'>, 'href' | 'ref'> & {
-  href: HttpsStringOrInternalPath;
-  replace?: ComponentProps<typeof NextLink>['replace'];
-  scroll?: ComponentProps<typeof NextLink>['scroll'];
-  shallow?: ComponentProps<typeof NextLink>['shallow'];
-  prefetch?: ComponentProps<typeof NextLink>['prefetch'];
-  locale?: ComponentProps<typeof NextLink>['locale'];
-  onNavigate?: ComponentProps<typeof NextLink>['onNavigate'];
-  transitionTypes?: ComponentProps<typeof NextLink>['transitionTypes'];
-};
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({
   href,

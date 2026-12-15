@@ -2,12 +2,14 @@ import js from '@eslint/js';
 
 import { sharedRules } from './base.mjs';
 import { filenameParser, filenameRule } from './filename.mjs';
+import { inlineTypeRule } from './inline-type.mjs';
 import { observerRule } from './observer.mjs';
 
 const layoutPlugin = {
   meta: { name: 'layout' },
   rules: {
     filename: filenameRule,
+    'no-inline-type': inlineTypeRule,
     observer: observerRule,
   },
 };
@@ -27,6 +29,7 @@ const domainPatterns = [
   {
     group: ['@/app', '@/app/**'],
     message: 'domain/ does not import app/.',
+    allowTypeImports: true,
   },
 ];
 
@@ -38,6 +41,7 @@ const localePatterns = [
   {
     group: ['@/app', '@/app/**'],
     message: 'domain/ does not import app/.',
+    allowTypeImports: true,
   },
 ];
 
@@ -80,6 +84,13 @@ const layout = [
     plugins: { layout: layoutPlugin },
     rules: {
       'layout/observer': 'error',
+    },
+  },
+  {
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    plugins: { layout: layoutPlugin },
+    rules: {
+      'layout/no-inline-type': 'error',
     },
   },
   {

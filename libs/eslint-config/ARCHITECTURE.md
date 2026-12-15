@@ -1,6 +1,6 @@
 # Architecture
 
-Shared file layout for Next.js and Vite + React apps. The React and Next ESLint presets error when a file under `components/` or `domain/` breaks these names, or when an import crosses a layer boundary.
+Shared layout for Next.js and Vite + React apps. It says where code lives, which way dependencies point, and how a screen, a store, and a route fit together. The React and Next ESLint presets check the rules in this file. The plain TypeScript preset does not.
 
 Code depends downward. [Feature-Sliced Design](https://feature-sliced.design/docs/reference/layers) is the source of that direction. Its longer list (`widgets`, `features`, `entities`) is not part of this layout.
 
@@ -91,9 +91,34 @@ session/
   session.constants.ts
 ```
 
+## Named types
+
+An object type is a name in `name.types.ts`. This covers the whole app: props, page props, a hook result, and a store argument.
+
+The React and Next presets error on an inline object type in a signature, a field, a generic, an assertion, or `satisfies`. `layout/no-inline-type` is the rule. A value such as `{ title: pageTitle }` is not a type. The plain TypeScript preset does not include the rule.
+
+`type QuotePageProps = { quoteId: string }` is the definition, so it is allowed. A nested object inside that alias is not.
+
+```ts
+function Page({ quoteId }: { quoteId: string }) {}
+interface Bag { meta: { title: string } }
+```
+
+A nested store's constructor arguments are `{Class}Stores`, `{Class}Ctx`, and `{Class}Ops`. `QuotesStore` uses `QuotesStoreStores`, `QuotesStoreCtx`, and `QuotesStoreOps`.
+
+`domain/root/root.types.ts` exports the constructor shape. `TStores` and `TContext` are chosen per class. They do not have to match across stores.
+
+```ts
+export type StoreClass<TStore, TStores, TContext, TOptions = undefined> = new (
+  stores: TStores,
+  context: TContext,
+  options: TOptions,
+) => TStore;
+```
+
 ## Store, service, repository, routes, and handlers
 
-This shape is the same for MobX, Valtio, or Jotai, and for a project with or without an API. The state library, the API transport, the database, and the task runner are chosen in the product's own `ARCHITECTURE.md`.
+This file owns the shape. MobX is the example. Valtio, Jotai, React Router, and other combinations keep the same split: a root store, a router store, classes injected into the root, named `Stores`, `Ctx`, and `Ops` subsets passed down, a type-only back-reference, location copied into the router store's own fields, route data pushed in from the route, and navigation going out through the router store. The product `ARCHITECTURE.md` only records a departure. The API transport, the database, and the task runner stay in that product file.
 
 - **Store.** In the frontend repo, `domain/session/session.store.ts` holds the session when more than one component reads it. `components/pages/session/session.page.tsx` reads that store. The store calls `domain/session/session.repository.ts`. A screen with no shared state has no store.
 - **Service.** In the backend repo, `session.service.ts` signs in and signs out. It calls `session.repository.ts`. It does not import the database client or `fetch`.
@@ -102,6 +127,278 @@ This shape is the same for MobX, Valtio, or Jotai, and for a project with or wit
 - **Routes.** In the backend repo, `session.routes.ts` lists each procedure and points it at `session.handlers.ts`. In the frontend repo, `app/session/page.tsx` renders `components/pages/session/session.page.tsx`.
 - **Handlers.** In the backend repo, `session.handlers.ts` is the function a route runs. It checks `session.schemas.ts` and calls `session.service.ts`.
 - **Task runner.** This package does not choose Nx or Turborepo.
+
+Stores, services, and handlers take collaborators in the constructor. They do not construct the repository, the API client, the database client, or the framework router. Whoever constructs the service is the backend composition root.
+
+A nested store's constructor is `(stores, context, options)`. `stores` lists only the other store instances that class uses. `context` lists only the services it uses. `options` lists only its own options. The root passes an object literal for each. It does not pass `this`. An object literal makes TypeScript reject extra keys. A shared context variable may carry extra fields, which is what makes one bucket legal. An app may instead give each store its own context type. Both satisfy `StoreClass`. The framework router is not in `Ctx`. It does not exist until after the root exists.
+
+`RootStore` is the frontend composition root. Its constructor receives the store classes, the context, and the options. It does not receive store instances. It constructs `routerStore` first, then the stores that need it, passing only the subset each type names.
+
+That is the inversion of responsibilities. The route owns the URL. The store owns domain state. The composition root owns construction. The store does not parse the URL, and the route does not hold domain state.
+
+A test constructs `QuotesStore` with a fake `QuotesStoreStores` and a fake `QuotesStoreCtx`. It does not build the rest of the graph, mount a router, open a network, or mock a module. A test can also pass `QuotesStore: FakeQuotesStore` in the class map. Domain stays free of Next, TanStack, `fetch`, and the database client. The one exception is the type-only router import below, which the compiler erases. The same store can be reused with another router or another transport.
+
+The usual MobX line is `makeAutoObservable(this, {}, { autoBind: true })`. The root excludes nested stores so it does not deep-observe through them into the framework router. `RouterStore` excludes the framework router the same way.
+
+## Root store and the router
+
+```text
+domain/root/
+  root.store.ts          receives store classes, constructs instances, forwards the framework router
+  root.types.ts          StoreClass, RootStoreClasses, RootStoreCtx, RootStoreOps
+  root.hooks.ts          useRootStore()
+
+domain/router/
+  router.store.ts        the only store that holds the framework router
+  router.types.ts        RouterStoreStores, RouterStoreCtx, RouterStoreOps, RouterStoreSearch, RouterStoreLocation, RouterStoreResolved
+  router.hooks.ts        useRouterStore()
+
+domain/quotes/
+  quotes.store.ts        constructor(stores: QuotesStoreStores, context: QuotesStoreCtx, options?: QuotesStoreOps)
+  quotes.types.ts        those three types
+
+app/router.tsx           Vite route module. Imports RootStore. The store does not import this file at runtime.
+```
+
+`quotes.store.ts` type-imports `RouterStore` only to name `QuotesStoreStores`. The runtime import points from `main` to the classes, and from the route module to `RootStore`. `root.store.ts` type-imports the nested classes for its field types. It does not value-import them.
+
+The framework router is not a `RootStore` constructor argument. `createAppRouter(store)` needs the store first, and the store is the context payload, so it cannot look the router up. `main` constructs the store, then the router, then calls `store.attachRouter(router)`. `RootStore` forwards that into `routerStore`. Nested stores never see `AppRouter`. They call `this.stores.routerStore.openQuote(id)`. A nested constructor must not navigate, because attach has not run yet.
+
+```ts
+export interface RootStoreClasses {
+  RouterStore: StoreClass<RouterStore, RouterStoreStores, RouterStoreCtx, RouterStoreOps>;
+  QuotesStore: StoreClass<QuotesStore, QuotesStoreStores, QuotesStoreCtx, QuotesStoreOps>;
+}
+
+export class RootStore {
+  routerStore: RouterStore;
+  quotesStore: QuotesStore;
+
+  constructor(
+    classes: RootStoreClasses,
+    context: RootStoreCtx,
+    options: RootStoreOps,
+  ) {
+    this.routerStore = new classes.RouterStore({}, context.router, options.router);
+    this.quotesStore = new classes.QuotesStore(
+      { routerStore: this.routerStore },
+      context.quotes,
+      options.quotes,
+    );
+    makeAutoObservable(this, { routerStore: false, quotesStore: false }, { autoBind: true });
+  }
+
+  attachRouter(router: AppRouter) {
+    this.routerStore.attach(router);
+  }
+}
+```
+
+`RootStoreCtx` is either one shared bucket passed through, or per-store slices (`context.router`, `context.quotes`). The example shows slices. A shared bucket uses the same `StoreClass` and passes that bucket where the store's `Ctx` type accepts it. `RootStoreOps` holds each store's ops (`options.quotes` is `QuotesStoreOps`). An empty store bag is `export interface RouterStoreStores {}`, not `type RouterStoreStores = {}`.
+
+```ts
+export interface QuotesStoreStores {
+  routerStore: RouterStore;
+}
+
+export interface QuotesStoreCtx {
+  api: ApiClient;
+}
+
+export interface QuotesStoreOps {
+  processMs: number;
+}
+
+export class QuotesStore {
+  constructor(
+    private stores: QuotesStoreStores,
+    private context: QuotesStoreCtx,
+    options?: QuotesStoreOps,
+  ) {
+    makeAutoObservable(this, {}, { autoBind: true });
+  }
+
+  addFiles(files: readonly { name: string }[]) {
+    void this.stores.routerStore.openQuote(id);
+  }
+}
+```
+
+Screens read stores through `useRootStore()` and `useRouterStore()`. Components do not call the framework `useRouter`, and they do not read `router.state`.
+
+### TanStack Router
+
+Wire it in two steps in `main.tsx`. `createRouter` does not load routes during construction, so attaching before `RouterProvider` renders is early enough. `openQuote` is a no-op until that attach runs.
+
+```tsx
+const store = new RootStore(
+  { RouterStore, QuotesStore },
+  context,
+  options,
+);
+const router = createAppRouter(store);
+store.attachRouter(router);
+```
+
+The route module imports the store, types the context, and exports the router type.
+
+```tsx
+export interface RouterContext {
+  store: RootStore;
+}
+
+export function createAppRouter(store: RootStore) {
+  return createRouter({
+    routeTree,
+    context: { store },
+  });
+}
+
+export type AppRouter = ReturnType<typeof createAppRouter>;
+```
+
+`router.store.ts` type-imports `AppRouter` so it does not import `app/router.tsx` at runtime. The value import points from the route module into domain, and the type import is erased. `RouterStoreSearch` names the parsed search type.
+
+```ts
+import { makeAutoObservable } from 'mobx';
+import type { AppRouter } from '@/app/router';
+
+export class RouterStore {
+  router: AppRouter | null = null;
+  pathname = '/';
+  search: RouterStoreSearch | null = null;
+
+  constructor(
+    _stores: RouterStoreStores,
+    _context: RouterStoreCtx,
+    _options: RouterStoreOps,
+  ) {
+    makeAutoObservable(this, { router: false }, { autoBind: true });
+  }
+
+  attach(router: AppRouter) {
+    this.router = router;
+    this.handleResolved({ toLocation: router.state.location });
+    router.subscribe('onResolved', this.handleResolved);
+  }
+
+  handleResolved(event: RouterStoreResolved) {
+    this.pathname = event.toLocation.pathname;
+    this.search = event.toLocation.search;
+  }
+
+  openQuote(quoteId: string) {
+    return this.router?.navigate({ to: '/quotes/$quoteId', params: { quoteId } });
+  }
+}
+```
+
+`RouterStoreResolved` and `RouterStoreLocation` live in `router.types.ts`. `toLocation` carries `pathname` and `search`.
+
+`makeAutoObservable(this, { router: false }, { autoBind: true })` keeps the framework router off the observable graph and binds actions. `subscribe` gets `this.handleResolved`. That method is already an action, so the assignments do not sit in `runInAction`. A local function would still need `runInAction`.
+
+`onResolved` receives the committed navigation. `pathname` and `search` come from `event.toLocation`, not from `router.state`. `search` is already the parsed value from the route's `validateSearch`. The store does not parse it again. `subscribe` does not replay the current location, so `attach` calls `handleResolved` once with `router.state.location` as `toLocation`. Later updates come only from the event.
+
+`router.state` is not a MobX observable. A computed that reads `this.router.state.location` does not update after navigation.
+
+Path params are on `router.state.matches`, not on `location`. The store does not watch `matches`. Data that should follow the URL is pushed in from the route, which is where validation and typed params already live.
+
+```ts
+beforeLoad: ({ context, params }) => {
+  context.store.quotesStore.select(params.quoteId);
+},
+```
+
+The back-reference is the other direction: a store action that needs to change the URL, such as `QuotesStore.addFiles` calling `this.stores.routerStore.openQuote` after a file is added.
+
+```ts
+export function useRootStore(): RootStore {
+  return useRouteContext({ from: '__root__' }).store;
+}
+
+export function useRouterStore(): RouterStore {
+  return useRootStore().routerStore;
+}
+```
+
+### Next.js
+
+There is no `createRouter(store)`, and `next/navigation` only exists inside the tree. A client provider holds one `RootStore` and passes the same class map, context, and options. Server pages do not read the store. They pass params into a client page, which pushes them in. That is the `beforeLoad` direction.
+
+`usePathname`, `useSearchParams`, and `useRouter` are called only from a client bridge. `useSearchParams` sits under `Suspense` so the rest of the layout does not bail out to client rendering. The Next router has no `state.location` and no `onResolved`. The bridge calls the same `handleResolved` action with a `RouterStoreResolved` built from those hooks. Those hook values are React state. A computed that closed over them would not be a MobX subscription.
+
+The bridge builds a small handle. Name it `RouterStoreHandle` in `router.types.ts`. `RouterStore` still excludes that handle from the observable graph. Search is a plain object copied from `URLSearchParams`. The page, or a schema the page calls, validates it. That is `validateSearch` for this router.
+
+```tsx
+'use client';
+
+export function ProvidersComponent({ children }: ProvidersProps) {
+  const [store] = useState(() => new RootStore(classes, context, options));
+
+  return (
+    <RootStoreContext.Provider value={store}>
+      <Suspense fallback={null}>
+        <RouterSync />
+      </Suspense>
+      {children}
+    </RootStoreContext.Provider>
+  );
+}
+
+function RouterSyncComponent() {
+  const store = useRootStore();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  useLayoutEffect(() => {
+    store.attachRouter({
+      pathname,
+      search: Object.fromEntries(searchParams.entries()),
+      push: (href: string) => router.push(href),
+    });
+  }, [store, pathname, searchParams, router]);
+}
+
+export const RouterSync = observer(RouterSyncComponent);
+```
+
+`attach` assigns that handle and calls `handleResolved` with the bridge location. `openQuote` calls `this.router?.push(`/quotes/${quoteId}`)`.
+
+The React context and the hooks live in `domain/root/root.hooks.ts` and `domain/router/router.hooks.ts`. The provider imports them. `ProvidersProps` lives in the provider unit's `name.types.ts`.
+
+```tsx
+export function useRootStore(): RootStore {
+  const store = useContext(RootStoreContext);
+  if (!store) throw new Error('RootStore missing');
+  return store;
+}
+
+export function useRouterStore(): RouterStore {
+  return useRootStore().routerStore;
+}
+```
+
+On Next 16, `params` is a promise. The client page calls `select`. It does not read the id out of the router store. `PageProps` and `QuotePageProps` are named types.
+
+```tsx
+export default async function Page({ params }: PageProps) {
+  const { quoteId } = await params;
+  return <QuotePage quoteId={quoteId} />;
+}
+```
+
+```tsx
+export function QuotePageComponent({ quoteId }: QuotePageProps) {
+  const quotesStore = useRootStore().quotesStore;
+
+  useLayoutEffect(() => {
+    quotesStore.select(quoteId);
+  }, [quotesStore, quoteId]);
+
+  return null;
+}
+```
 
 ## Components
 
@@ -151,8 +448,8 @@ export function ComparisonComponent({ tone, open }: ComparisonProps) {
 
 The React and Next presets error on these imports:
 
-- `domain/**`, except `domain/i18n/locale/**`: no `@/components`, `@/components/**`, `@/app`, or `@/app/**`.
-- `domain/i18n/locale/**`: `@/components` imports only under `**/t/**`. No `@/app`.
+- `domain/**`, except `domain/i18n/locale/**`: no `@/components`, `@/components/**`, `@/app`, or `@/app/**`. A type-only import of `@/app` is allowed. The only intended use is `import type { AppRouter } from '@/app/router'` in `router.store.ts`. A value import of `app/` still errors.
+- `domain/i18n/locale/**`: `@/components` imports only under `**/t/**`. A type-only import of `@/app` is allowed. A value import of `app/` still errors.
 - `components/common/**`: no `@/components/pages` or `@/components/pages/**`.
 - `components/**`, except `*.store.ts`, `*.service.ts`, and `*.handlers.ts`: no import whose path ends in `.repository`. Components read stores.
 

@@ -3,8 +3,12 @@ interface Window {
   DocumentTouch?: new () => unknown;
 }
 
+interface NavigatorUserAgentData {
+  mobile?: boolean;
+}
+
 interface Navigator {
-  userAgentData?: { mobile?: boolean };
+  userAgentData?: NavigatorUserAgentData;
 }
 
 declare module 'meta-png' {

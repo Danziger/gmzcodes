@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import {
   MAX_LINK_EFFECT_WIDTH,
@@ -10,6 +10,7 @@ import {
   MIN_RERANDOMIZE_DELAY,
 } from './cyber-link.constants';
 import styles from './cyber-link.module.scss';
+import type { CyberLinkProps } from './cyber-link.types';
 
 import { Link } from '@/components/common/link/link.component';
 
@@ -59,10 +60,6 @@ export function useLinkEffect() {
 
   return { style, onMouseEnter: start, onMouseLeave: stop };
 }
-
-type CyberLinkProps = Omit<ComponentProps<typeof Link>, 'style' | 'onMouseEnter' | 'onMouseLeave'> & {
-  children: ReactNode;
-};
 
 export function CyberLink({ href, children, className, ...props }: CyberLinkProps) {
   const effect = useLinkEffect();

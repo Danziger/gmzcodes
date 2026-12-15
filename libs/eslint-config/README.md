@@ -142,6 +142,8 @@ The React and Next ESLint presets error on those rules. They match no files unti
 
 Those presets also error when an imported MobX `observer` wraps an inline function, including `mobx.observer(...)`. Export the raw component as `ComparisonComponent`, then `export const Comparison = observer(ComparisonComponent)`. A similar wrapper keeps that split and is not linted.
 
+They also error on an inline object type (`layout/no-inline-type`). `type QuotePageProps = { quoteId: string }` is allowed. `{ quoteId: string }` in a signature, a field, a generic, an assertion, or `satisfies` is not.
+
 A consuming repo's root `AGENTS.md` starts with this line. Product-specific notes stay after it, in that repo:
 
 ```md

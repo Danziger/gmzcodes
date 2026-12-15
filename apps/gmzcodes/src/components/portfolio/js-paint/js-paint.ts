@@ -1,7 +1,7 @@
 import { addMetadata } from 'meta-png';
 
 import { COLOR_TO_FREQ, FILENAMES, FILENAME_ADJECTIVES } from './js-paint.constants';
-import type { ArtistCredit, JsPaintOptions, PaintAttribution, PaintCursor } from './js-paint.types';
+import type { ArtistCredit, JsPaintOptions, PaintAttribution, PaintContext, PaintCursor } from './js-paint.types';
 
 import { IS_DESKTOP, HAS_TOUCH, HAS_CURSOR } from '@/lib/browser.constants';
 import { rgbToHex } from '@/lib/color';
@@ -12,11 +12,6 @@ import { waitOneFrame } from '@/lib/frame';
 import { loadImage } from '@/lib/image-loader';
 import { ImageUploadFields } from '@/lib/image-upload.constants';
 
-
-type PaintContext = CanvasRenderingContext2D & {
-  mozImageSmoothingEnabled: boolean;
-  webkitImageSmoothingEnabled: boolean;
-};
 
 function eventElement(target: EventTarget | null): Element | null {
   return target instanceof Element ? target : null;

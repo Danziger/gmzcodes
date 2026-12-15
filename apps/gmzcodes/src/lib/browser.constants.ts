@@ -1,8 +1,6 @@
 const isBrowser = typeof window !== 'undefined';
 
-const DocumentTouch = isBrowser
-  ? (window as Window & { DocumentTouch?: new () => unknown }).DocumentTouch
-  : undefined;
+const DocumentTouch = isBrowser ? window.DocumentTouch : undefined;
 
 export const HAS_TOUCH = isBrowser && (
   navigator.maxTouchPoints > 0
