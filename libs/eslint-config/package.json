@@ -1,0 +1,62 @@
+{
+  "name": "@gmzcodes/eslint-config",
+  "version": "1.0.0",
+  "description": "Shared ESLint, Stylelint, and EditorConfig presets for Next.js, React, and plain TypeScript projects.",
+  "homepage": "https://gmzcodes.com/libs/eslint-config",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Danziger/gmzcodes.git",
+    "directory": "libs/eslint-config"
+  },
+  "bugs": {
+    "url": "https://github.com/Danziger/gmzcodes/issues"
+  },
+  "author": {
+    "name": "Daniel Gámez Franco",
+    "url": "https://gmzcodes.com"
+  },
+  "license": "UNLICENSED",
+  "private": false,
+  "type": "module",
+  "exports": {
+    "./base": "./src/base.mjs",
+    "./browser": "./src/browser.mjs",
+    "./node": "./src/node.mjs",
+    "./react": "./src/react.mjs",
+    "./next": "./src/next.mjs",
+    "./typescript": "./src/typescript.mjs",
+    "./oxlint/base": "./oxlint/base.json",
+    "./oxlint/browser": "./oxlint/browser.json",
+    "./oxlint/node": "./oxlint/node.json",
+    "./oxlint/typescript": "./oxlint/typescript.json",
+    "./oxlint/react": "./oxlint/react.json",
+    "./oxlint/next": "./oxlint/next.json",
+    "./stylelint": "./stylelint.config.mjs",
+    "./editorconfig": "./.editorconfig",
+    "./architecture": "./ARCHITECTURE.md"
+  },
+  "files": [
+    "src",
+    "oxlint",
+    "stylelint.config.mjs",
+    ".editorconfig",
+    "ARCHITECTURE.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "eslint": ">=10.0.0",
+    "eslint-plugin-oxlint": ">=1.0.0",
+    "oxlint": ">=1.0.0",
+    "stylelint": ">=18.0.0"
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "@stylistic/stylelint-plugin": "6.0.2",
+    "eslint-plugin-import-x": "4.20.1",
+    "globals": "17.15.0",
+    "stylelint-config-standard-scss": "18.0.0",
+    "typescript-eslint": "8.75.0"
+  }
+}

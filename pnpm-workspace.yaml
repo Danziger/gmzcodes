@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - libs/*
+
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  esbuild: true
+  nx: true
+  sharp: true
+  unrs-resolver: true
+autoInstallPeers: true
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - eslint-plugin-import-x@4.20.1
+  - minimatch@11.0.13
+onlyBuiltDependencies:
+  - nx
+  - esbuild
+  - '@parcel/watcher'
+  - core-js
+  - sharp
+  - unrs-resolver

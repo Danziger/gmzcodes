@@ -1,0 +1,55 @@
+{
+  "name": "gmzcodes",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/gmzcodes/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "next dev",
+        "cwd": "apps/gmzcodes"
+      },
+      "cache": false
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node --experimental-strip-types scripts/render-og.ts && next build",
+        "cwd": "apps/gmzcodes"
+      },
+      "inputs": [
+        "production",
+        "^production",
+        "{projectRoot}/package.json"
+      ],
+      "outputs": [
+        "{projectRoot}/out"
+      ],
+      "cache": true,
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "oxlint && eslint . && stylelint \"**/*.scss\"",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": true
+    },
+    "preview": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx --yes serve out",
+        "cwd": "apps/gmzcodes"
+      },
+      "cache": false,
+      "dependsOn": [
+        "build"
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "gmzcodes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@gmzcodes/corre": "workspace:*",
+    "@gmzcodes/eslint-config": "workspace:*",
+    "clsx": "2.1.1",
+    "meta-png": "1.0.6",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sass": "1.108.2",
+    "satori": "0.63.2",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3"
+  }
+}
