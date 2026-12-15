@@ -209,6 +209,10 @@ export interface QuotesStoreOps {
   processMs: number;
 }
 
+export interface QuoteFile {
+  name: string;
+}
+
 export class QuotesStore {
   constructor(
     private stores: QuotesStoreStores,
@@ -218,7 +222,7 @@ export class QuotesStore {
     makeAutoObservable(this, {}, { autoBind: true });
   }
 
-  addFiles(files: readonly { name: string }[]) {
+  addFiles(files: readonly QuoteFile[]) {
     void this.stores.routerStore.openQuote(id);
   }
 }
@@ -345,7 +349,7 @@ export function ProvidersComponent({ children }: ProvidersProps) {
   );
 }
 
-function RouterSyncComponent() {
+export function RouterSyncComponent() {
   const store = useRootStore();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -398,6 +402,8 @@ export function QuotePageComponent({ quoteId }: QuotePageProps) {
 
   return null;
 }
+
+export const QuotePage = observer(QuotePageComponent);
 ```
 
 ## Components

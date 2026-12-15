@@ -131,7 +131,7 @@ export const observerRule = {
             if (fromMobx) observerNamespaces.add(specifier.local.name);
             continue;
           }
-          if (specifier.type !== 'ImportSpecifier') continue;
+          if (specifier.type !== 'ImportSpecifier' || !fromMobx) continue;
           if (importedName(specifier.imported) !== 'observer') continue;
           observerNames.add(specifier.local.name);
         }

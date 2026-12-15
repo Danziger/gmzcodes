@@ -175,6 +175,31 @@ Copy it to the project root. Editors pick it up automatically. In a monorepo, co
 cp node_modules/@gmzcodes/eslint-config/.editorconfig .editorconfig
 ```
 
+## Versions
+
+Pinned dependencies are exact. Peer dependencies stay minimum ranges.
+
+`typescript-eslint` 8.75.0 accepts TypeScript `>=4.8.4` and `<6.1.0`. Stay on TypeScript 6.0.3. Move consumers to TypeScript 7.0.2 only after that peer range includes it.
+
+A consumer pins `oxlint` and `eslint-plugin-oxlint` to the same exact version. Those sit at 1.97.0, with ESLint 10.17.0 and Stylelint 18.2.0.
+
+Stylelint 18 wants Node `^22.22.2`, `^24.15.0`, or `>=26`. The peer is already `stylelint` `>=18`, so that is the Node floor for repos using this config.
+
+## Toolchain
+
+Product monorepos copy this note into their shared decisions. File layout stays in [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+- Direct dependencies are exact versions. Every product `pnpm-workspace.yaml` sets `saveExact: true`.
+- Every product `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080` (one week, in minutes). A lockfile that includes a package published in the last week fails the next pnpm script.
+- Vendor agent skills are linked in `.agents/skills`, not `.cursor/skills`.
+- The `@tanstack/react-router` skills `react-router` and `router-query` conflict with this repo's client-app rules, so do not use them:
+  - `react-router` steers toward file-based routes and the Vite plugin; client apps here use a code-defined tree (`createRootRoute`, `createRoute`, `addChildren`).
+  - `router-query` puts TanStack Query in components (`useQuery` / `useMutation`); components here read MobX stores only.
+  - `migrate-from-react-router` doesn't apply.
+- Layout and store rules stay in [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+Vite, React, Playwright, Turbo, Sass, fonts, and the pnpm version stay in each product repo. Renovate owns those pins.
+
 ## Publishing
 
 This package is public on npm as `@gmzcodes/eslint-config`. Inside this monorepo, consumers use `"@gmzcodes/eslint-config": "workspace:*"` and do not need a publish. Outside repos install from npm after a release.

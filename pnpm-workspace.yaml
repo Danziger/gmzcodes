@@ -10,6 +10,10 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 autoInstallPeers: true
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - eslint-plugin-import-x@4.20.1
+  - minimatch@11.0.13
 onlyBuiltDependencies:
   - nx
   - esbuild
