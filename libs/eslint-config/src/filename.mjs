@@ -1,3 +1,17 @@
+/**
+ * A unit file uses its directory name and an allowed suffix. A nested unit
+ * lives in the parent unit's `components/` directory. Files do not sit
+ * directly in that folder.
+ *
+ * ```text
+ * sidebar/sidebar.component.tsx
+ * sidebar/components/notch/notch.component.tsx
+ * ```
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+
 const EXACT_SUFFIXES = [
   '.ts',
   '.tsx',
@@ -27,12 +41,61 @@ function escapeRegExp(value) {
 
 /**
  * @param {string} filePath
- * @returns {{ kind: 'suffix' | 'translation', name: string, dir: string } | null}
+ * @returns {string[]}
+ */
+function pathParts(filePath) {
+  return filePath.replaceAll('\\', '/').split('/');
+}
+
+/**
+ * @param {string[]} parts
+ * @returns {number}
+ */
+function layoutRootIndex(parts) {
+  return parts.findIndex((part) => part === 'components' || part === 'domain');
+}
+
+/**
+ * @param {string} dirName
+ * @param {string} name
+ * @returns {boolean}
+ */
+function isUnitFileName(dirName, name) {
+  if (EXACT_SUFFIXES.some((suffix) => name === `${ dirName }${ suffix }`)) return true;
+  if (name.startsWith(`${ dirName }.test.`)) return true;
+  return new RegExp(`^${ escapeRegExp(dirName) }\\.component\\.[a-z]{2}\\.tsx$`).test(name);
+}
+
+/**
+ * @param {string} dirPath
+ * @returns {boolean}
+ */
+function directoryIsUnit(dirPath) {
+  const dirName = path.basename(dirPath);
+  let entries;
+
+  try {
+    entries = fs.readdirSync(dirPath);
+  } catch {
+    return false;
+  }
+
+  return entries.some((name) => isUnitFileName(dirName, name));
+}
+
+/**
+ * @param {string} filePath
+ * @returns {{
+ *   kind: 'suffix' | 'translation' | 'componentsDir' | 'nested',
+ *   name: string,
+ *   dir: string,
+ *   unit?: string
+ * } | null}
  */
 export function unitFilenameIssue(filePath) {
   if (!filePath || filePath === '<text>' || filePath === '<input>') return null;
 
-  const parts = filePath.replaceAll('\\', '/').split('/');
+  const parts = pathParts(filePath);
   const name = parts.at(-1);
   const dir = parts.at(-2);
   if (!name || !dir) return null;
@@ -41,16 +104,53 @@ export function unitFilenameIssue(filePath) {
   if (ancestors.some((part) => SKIP_DIRS.has(part))) return null;
   if (!ancestors.some((part) => part === 'components' || part === 'domain')) return null;
 
+  const rootIndex = layoutRootIndex(ancestors);
+  if (dir === 'components' && ancestors.lastIndexOf('components') > rootIndex) {
+    return { kind: 'componentsDir', name, dir, unit: ancestors.at(-2) };
+  }
+
   if (dir === 't') {
-    if (name.endsWith('.t.ts')) return null;
+    if (name.endsWith('.t.ts')) return nestedUnitIssue(filePath, parts, name, dir);
     return { kind: 'translation', name, dir };
   }
 
-  if (EXACT_SUFFIXES.some((suffix) => name === `${ dir }${ suffix }`)) return null;
-  if (name.startsWith(`${ dir }.test.`)) return null;
-  if (new RegExp(`^${ escapeRegExp(dir) }\\.component\\.[a-z]{2}\\.tsx$`).test(name)) return null;
+  if (!isUnitFileName(dir, name)) {
+    return { kind: 'suffix', name, dir };
+  }
 
-  return { kind: 'suffix', name, dir };
+  return nestedUnitIssue(filePath, parts, name, dir);
+}
+
+/**
+ * @param {string} filePath
+ * @param {string[]} parts
+ * @param {string} name
+ * @param {string} dir
+ * @returns {{ kind: 'nested', name: string, dir: string, unit: string } | null}
+ */
+function nestedUnitIssue(filePath, parts, name, dir) {
+  const ancestors = parts.slice(0, -1);
+  const rootIndex = layoutRootIndex(ancestors);
+  if (rootIndex < 0) return null;
+
+  const absolute = path.isAbsolute(filePath) ? filePath : path.resolve(filePath);
+  const absoluteParts = pathParts(absolute);
+  const absoluteAncestors = absoluteParts.slice(0, -1);
+
+  for (let index = rootIndex + 1; index < ancestors.length - 1; index += 1) {
+    const unitName = ancestors[index];
+    if (unitName === 't' || unitName === 'components') continue;
+
+    const unitPath = absoluteAncestors.slice(0, index + 1).join('/') || path.sep;
+    if (!directoryIsUnit(unitPath)) continue;
+
+    const next = ancestors[index + 1];
+    if (next === 't' || next === 'components') continue;
+
+    return { kind: 'nested', name, dir, unit: unitName };
+  }
+
+  return null;
 }
 
 export const filenameRule = {
@@ -63,6 +163,9 @@ export const filenameRule = {
     messages: {
       suffix: 'File "{{name}}" in "{{dir}}/" must use the directory name with an allowed suffix.',
       translation: 'File "{{name}}" in t/ must end with .t.ts.',
+      componentsDir:
+        'File "{{name}}" does not sit in "{{unit}}/components/". Put each subcomponent in its own unit directory.',
+      nested: 'A unit nested under "{{unit}}/" lives in "{{unit}}/components/".',
     },
   },
   create(context) {
@@ -74,7 +177,7 @@ export const filenameRule = {
         context.report({
           loc: { start: node.loc.start, end: node.loc.start },
           messageId: issue.kind,
-          data: { name: issue.name, dir: issue.dir },
+          data: { name: issue.name, dir: issue.dir, unit: issue.unit },
         });
       },
     };

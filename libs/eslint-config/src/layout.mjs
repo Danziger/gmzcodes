@@ -1,9 +1,16 @@
+/**
+ * Layout rules for the React and Next presets: unit file names, named object
+ * types, the MobX `observer` split, private subcomponents, and compound scope.
+ */
+
 import js from '@eslint/js';
 
 import { sharedRules } from './base.mjs';
+import { compoundScopeRule } from './compound-scope.mjs';
 import { filenameParser, filenameRule } from './filename.mjs';
 import { inlineTypeRule } from './inline-type.mjs';
 import { observerRule } from './observer.mjs';
+import { privateComponentRule } from './private-component.mjs';
 
 const layoutPlugin = {
   meta: { name: 'layout' },
@@ -11,6 +18,8 @@ const layoutPlugin = {
     filename: filenameRule,
     'no-inline-type': inlineTypeRule,
     observer: observerRule,
+    'private-component': privateComponentRule,
+    'compound-scope': compoundScopeRule,
   },
 };
 
@@ -91,6 +100,14 @@ const layout = [
     plugins: { layout: layoutPlugin },
     rules: {
       'layout/no-inline-type': 'error',
+    },
+  },
+  {
+    files: [`**/${ CODE }`],
+    plugins: { layout: layoutPlugin },
+    rules: {
+      'layout/private-component': 'error',
+      'layout/compound-scope': 'error',
     },
   },
   {

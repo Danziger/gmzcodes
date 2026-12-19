@@ -1,46 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import {
-  useTimeout,
-  useInterval,
-  useThrottledCallback,
-  useRAF,
-} from '@gmzcodes/corre';
-
+import { IntervalDemo } from './components/interval-demo/interval-demo.component';
+import { RafDemo } from './components/raf-demo/raf-demo.component';
+import { ThrottledDemo } from './components/throttled-demo/throttled-demo.component';
+import { TimeoutDemo } from './components/timeout-demo/timeout-demo.component';
 import styles from './corre.module.scss';
-
-function TimeoutDemo() {
-  const [message, setMessage] = useState('Waiting…');
-  useTimeout(() => setMessage('Timeout fired!'), 2000);
-  return <p>useTimeout (2s): {message}</p>;
-}
-
-function IntervalDemo() {
-  const [count, setCount] = useState(0);
-  useInterval(() => setCount((c) => c + 1), 500);
-  return <p>useInterval (500ms): {count}</p>;
-}
-
-function ThrottledDemo() {
-  const [clicks, setClicks] = useState(0);
-  const [handled, setHandled] = useState(0);
-  const throttled = useThrottledCallback(() => setHandled((h) => h + 1), 1000);
-  return (
-    <div>
-      <p>useThrottledCallback: {handled} handled / {clicks} clicked</p>
-      <button type="button" className={styles.button} onClick={() => { setClicks((c) => c + 1); throttled(); }}>
-        Click fast
-      </button>
-    </div>
-  );
-}
-
-function RafDemo() {
-  const [frame, setFrame] = useState(0);
-  useRAF(() => setFrame((f) => f + 1));
-  return <p>useRAF: frame {frame}</p>;
-}
 
 export function CorreDocs() {
   return (

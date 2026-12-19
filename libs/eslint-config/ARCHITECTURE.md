@@ -13,6 +13,8 @@ Code depends downward. [Feature-Sliced Design](https://feature-sliced.design/doc
 
 `t/` next to a unit holds that unit's translations (`t/*.t.ts`). Any i18n library can fill those files.
 
+`components/` next to a unit holds that unit's subcomponents. Each subcomponent is its own unit under `components/`.
+
 ## One unit per directory
 
 The directory name is the stem. A bare `name.ts` is optional. Most directories do not have one.
@@ -39,6 +41,8 @@ Every file in the unit directory uses the directory name. The filename rule allo
 
 A `t/` directory holds `*.t.ts` files.
 
+A nested `components/` directory holds unit directories. Files do not sit directly in it.
+
 A screen unit:
 
 ```text
@@ -61,6 +65,62 @@ paint/
   paint.ts
   paint.component.tsx
   paint.types.ts
+```
+
+A unit with subcomponents:
+
+```text
+sidebar/
+  sidebar.component.tsx
+  sidebar.types.ts
+  sidebar.module.scss
+  components/
+    notch/
+      notch.component.tsx
+    avatar/
+      avatar.component.tsx
+    nav-row/
+      nav-row.component.tsx
+```
+
+`sidebar.component.tsx` imports those subcomponents. Another unit imports `sidebar`, not `sidebar/components/notch`.
+
+A public part keeps the parent name. `modal.component.tsx` exports the compound object. Another unit writes `<Modal.Header>`. It does not import `Header`.
+
+```text
+modal/
+  modal.component.tsx
+  components/
+    root/
+      root.component.tsx
+    header/
+      header.component.tsx
+    body/
+      body.component.tsx
+    footer/
+      footer.component.tsx
+```
+
+```tsx
+import { Body } from './components/body/body.component';
+import { Footer } from './components/footer/footer.component';
+import { Header } from './components/header/header.component';
+import { Root } from './components/root/root.component';
+
+export const Modal = {
+  Root,
+  Header,
+  Body,
+  Footer,
+};
+```
+
+```tsx
+<Modal.Root>
+  <Modal.Header />
+  <Modal.Body />
+  <Modal.Footer />
+</Modal.Root>
 ```
 
 Frontend repo. The screen lives under `components/`. The session logic lives under `domain/`. The page reads `domain/session/session.store.ts`. The store calls the API through `domain/session/session.repository.ts`.
@@ -408,6 +468,10 @@ export const QuotePage = observer(QuotePageComponent);
 
 ## Components
 
+A `name.component.tsx` or `name.page.tsx` file defines one component. Extra pieces live as units under that unit's `components/` directory. The React and Next presets error on a second component in the same file.
+
+The parent file may assemble those pieces into one compound export, `export const Modal = { Root, Header, Body, Footer }`. Another unit imports `Modal` and writes `<Modal.Root>` and `<Modal.Header>`. The React and Next presets error when a file re-exports a nested subcomponent on its own.
+
 The file exports the raw component, then the wrapped one. The raw name is the component name plus `Component`. The wrapped name is the component name. That wrapped value is what the rest of the app renders.
 
 Any store wrapper receives the raw component. `export const Comparison = observer(function Comparison() {` is rejected.
@@ -458,8 +522,10 @@ The React and Next presets error on these imports:
 - `domain/i18n/locale/**`: `@/components` imports only under `**/t/**`. A type-only import of `@/app` is allowed. A value import of `app/` still errors.
 - `components/common/**`: no `@/components/pages` or `@/components/pages/**`.
 - `components/**`, except `*.store.ts`, `*.service.ts`, and `*.handlers.ts`: no import whose path ends in `.repository`. Components read stores.
+- A unit's nested `components/**` is imported only from that unit. Another unit imports the parent, not a subcomponent.
+- A public subcomponent stays on the parent compound export. Another unit writes `<Modal.Header>`. It does not import `Header`, and the parent does not re-export `Header`.
 
-The filename rule errors under `components/` and `domain/` when a file name is off the list above. It does not require a bare `name.ts` when another primary file is present. Until those folders exist, they match no files.
+The filename rule errors under `components/` and `domain/` when a file name is off the list above. It does not require a bare `name.ts` when another primary file is present. A unit nested under another unit lives in that unit's `components/` directory. Until those folders exist, they match no files.
 
 ## llms.txt
 

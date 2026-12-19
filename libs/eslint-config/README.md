@@ -144,6 +144,8 @@ Those presets also error when an imported MobX `observer` wraps an inline functi
 
 They also error on an inline object type (`layout/no-inline-type`). `type QuotePageProps = { quoteId: string }` is allowed. `{ quoteId: string }` in a signature, a field, a generic, an assertion, or `satisfies` is not.
 
+Oxlint errors on more than one component in a file (`react/no-multi-comp`). A subcomponent is a unit under the parent unit's `components/` directory. ESLint errors when a nested unit sits outside that folder, when another unit imports a subcomponent, and when a file re-exports that subcomponent on its own. A public part stays on the parent compound export: `<Modal.Header>`, not `Header`.
+
 A consuming repo's root `AGENTS.md` starts with this line. Product-specific notes stay after it, in that repo:
 
 ```md
