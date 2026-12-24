@@ -1,27 +1,48 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import styles from './ruler.module.scss';
+import type { RulerSize } from './ruler.types';
 
-const STEPS = Array.from({ length: 80 }, (_, index) => index * 8);
+const LABEL_EVERY = 64;
 
-interface RulerProps {
-  open: boolean;
+function stepsFor(size: number) {
+  const count = Math.max(1, Math.ceil(size / LABEL_EVERY) + 1);
+
+  return Array.from({ length: count }, (_, index) => index * LABEL_EVERY);
 }
 
-export function Ruler({ open }: RulerProps) {
+export function Ruler() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<RulerSize>({ width: 0, height: 0 });
+
   useEffect(() => {
-    document.body.toggleAttribute('data-app-ruler', open);
-  }, [open]);
+    const root = rootRef.current;
+    const parent = root?.parentElement;
+
+    if (!parent) return undefined;
+
+    const update = () => {
+      setSize({ width: parent.clientWidth, height: parent.clientHeight });
+    };
+
+    update();
+
+    const observer = new ResizeObserver(update);
+
+    observer.observe(parent);
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className={styles.root} aria-hidden={!open}>
+    <div ref={rootRef} className={styles.root} aria-hidden="true">
       <div className={styles.x}>
-        {STEPS.map((step) => <span key={`x-${ step }`} className={styles.stepX}>{step}</span>)}
+        {stepsFor(size.width).map((step) => <span key={`x-${ step }`} className={styles.stepX}>{step}</span>)}
       </div>
       <div className={styles.y}>
-        {STEPS.map((step) => <span key={`y-${ step }`} className={styles.stepY}>{step}</span>)}
+        {stepsFor(size.height).map((step) => <span key={`y-${ step }`} className={styles.stepY}>{step}</span>)}
       </div>
       <div className={styles.zero} />
     </div>

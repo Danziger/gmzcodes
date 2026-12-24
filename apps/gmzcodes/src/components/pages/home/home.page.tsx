@@ -1,39 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+
+import styles from './home.module.scss';
 
 import { HAS_CURSOR, IS_DESKTOP } from '@/lib/browser.constants';
-import { drawUploadedImage } from '@/lib/upload-image';
 import appStyles from '@/components/portfolio/app/app.module.scss';
 import { Content } from '@/components/portfolio/content/content.component';
-import { Cursor, type CursorHandle } from '@/components/portfolio/cursor/cursor.component';
-import { DropZone, type DropZoneHandle } from '@/components/portfolio/drop-zone/drop-zone.component';
 import { Footer } from '@/components/portfolio/footer/footer.component';
-import type { JsPaint } from '@/components/portfolio/js-paint/js-paint';
-import { JsPaintCanvas } from '@/components/portfolio/js-paint/js-paint.component';
-import type { ArtistCredit, PaintCursor } from '@/components/portfolio/js-paint/js-paint.types';
+import type { FooterHandle } from '@/components/portfolio/footer/footer.types';
 import { Nav } from '@/components/portfolio/nav/nav.component';
-import { Ruler } from '@/components/portfolio/ruler/ruler.component';
-
-function subscribeToNothing() {
-  return () => {};
-}
 
 export function HomePage() {
-  const contentRef = useRef<HTMLElement>(null);
-  const footerRef = useRef<HTMLElement>(null);
-  const cursorRef = useRef<CursorHandle>(null);
-  const dropRef = useRef<DropZoneHandle>(null);
-  const paintRef = useRef<JsPaint | null>(null);
-  const rulerRef = useRef(false);
-  const [rulerOpen, setRulerOpen] = useState(false);
-  const [artist, setArtist] = useState<ArtistCredit | null>(null);
-  const [color, setColor] = useState('#000000');
-  const cursorEnabled = useSyncExternalStore(subscribeToNothing, () => HAS_CURSOR, () => false);
-
-  useEffect(() => {
-    rulerRef.current = rulerOpen;
-  }, [rulerOpen]);
+  const footerRef = useRef<FooterHandle>(null);
 
   useLayoutEffect(() => {
     if (HAS_CURSOR) document.body.setAttribute('data-app-hover', '');
@@ -41,7 +20,6 @@ export function HomePage() {
     return () => {
       document.body.removeAttribute('data-app-hover');
       document.body.removeAttribute('data-app-focus');
-      document.body.removeAttribute('data-app-ruler');
     };
   }, []);
 
@@ -73,83 +51,27 @@ export function HomePage() {
     };
   }, []);
 
-  const cursor: PaintCursor = {
-    update: (x, y, label) => cursorRef.current?.update(x, y, label),
-    setModeForElement: (target) => cursorRef.current?.setModeForElement(target),
-    hide: () => cursorRef.current?.hide(),
-    show: () => cursorRef.current?.show(),
-    disableNative: () => cursorRef.current?.disableNative(),
-    enableNative: () => cursorRef.current?.enableNative(),
-  };
-
-  const attribution = {
-    show: (next: ArtistCredit) => setArtist(next),
-    hide: () => setArtist(null),
-  };
-
-  const onReady = useCallback((paint: JsPaint) => {
-    paintRef.current = paint;
-  }, []);
-
-  const pause = (mode: 'interact' | 'hidden') => {
-    paintRef.current?.disable();
-    cursorRef.current?.setMode(mode);
-  };
-
-  const resume = () => {
-    paintRef.current?.enable();
-    cursorRef.current?.setMode(HAS_CURSOR ? 'paint' : 'hidden');
-  };
-
-  const upload = (file: File | undefined) => {
-    if (!file || !file.type.startsWith('image/')) {
-      dropRef.current?.showError();
-      pause('interact');
-
-      return;
-    }
-
-    const paint = paintRef.current;
-
-    if (paint) void drawUploadedImage(file, paint);
-  };
-
-  const changeColor = (hex: string) => {
-    setColor(hex);
-    document.body.style.setProperty('--c-current', hex);
-    paintRef.current?.setColor(hex);
-  };
-
   return (
     <>
       <div className={appStyles.container}>
-        <Nav
-          onMagic={() => paintRef.current?.magicDrawing()}
-          onClear={() => paintRef.current?.clear()}
-          onDownload={() => paintRef.current?.download()}
-          onUpload={upload}
-          onRuler={setRulerOpen}
-          onMenu={(open) => (open ? pause('interact') : resume())}
-        />
-        <Content ref={contentRef} />
-        <Footer ref={footerRef} color={color} artist={artist} onColor={changeColor} />
+        <div className={appStyles.screen}>
+          <Nav
+            onMagic={() => footerRef.current?.magic()}
+            onClear={() => footerRef.current?.clear()}
+            onDownload={() => footerRef.current?.download()}
+            onUpload={(file) => footerRef.current?.upload(file)}
+            onMenu={(open) => (open ? footerRef.current?.pause('interact') : footerRef.current?.resume())}
+          />
+          <Content />
+        </div>
+        <section className={styles.placeholders} aria-label="Scroll placeholders">
+          <div className={styles.placeholder}>Placeholder 1</div>
+          <div className={styles.placeholder}>Placeholder 2</div>
+          <div className={styles.placeholder}>Placeholder 3</div>
+          <div className={styles.placeholder}>Placeholder 4</div>
+        </section>
       </div>
-      <JsPaintCanvas
-        contentRoot={contentRef}
-        footerRoot={footerRef}
-        cursor={cursor}
-        attribution={attribution}
-        isRulerActive={() => rulerRef.current}
-        onReady={onReady}
-      />
-      <Ruler open={rulerOpen} />
-      <Cursor ref={cursorRef} enabled={cursorEnabled} />
-      <DropZone
-        ref={dropRef}
-        onUpload={upload}
-        onEngage={() => pause('hidden')}
-        onResume={resume}
-      />
+      <Footer ref={footerRef} />
     </>
   );
 }

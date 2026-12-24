@@ -9,10 +9,9 @@ html {
 
 html,
 body {
-  height: var(--viewportHeight, 100vh);
+  min-height: var(--viewportHeight, 100vh);
   overscroll-behavior: none;
-
-  // min-height: 100%;
+  background: #fff;
 }
 
 a {

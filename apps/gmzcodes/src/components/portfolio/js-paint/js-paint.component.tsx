@@ -7,31 +7,27 @@ import styles from './js-paint.module.scss';
 import type { PaintBindings } from './js-paint.types';
 
 export function JsPaintCanvas({
-  contentRoot,
-  footerRoot,
+  paintRoot,
   cursor,
   attribution,
-  isRulerActive,
   onReady,
 }: PaintBindings) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const bindings = useRef({ cursor, attribution, isRulerActive, onReady });
+  const bindings = useRef({ cursor, attribution, onReady });
 
   useEffect(() => {
-    bindings.current = { cursor, attribution, isRulerActive, onReady };
-  }, [cursor, attribution, isRulerActive, onReady]);
+    bindings.current = { cursor, attribution, onReady };
+  }, [cursor, attribution, onReady]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const content = contentRoot.current;
-    const footer = footerRoot.current;
+    const root = paintRoot.current;
 
-    if (!canvas || !content || !footer) return undefined;
+    if (!canvas || !root) return undefined;
 
     const paint = new JsPaint({
       canvas,
-      contentRoot: content,
-      footerRoot: footer,
+      paintRoot: root,
       cursor: {
         update: (x, y, label) => bindings.current.cursor.update(x, y, label),
         setModeForElement: (target) => bindings.current.cursor.setModeForElement(target),
@@ -44,13 +40,12 @@ export function JsPaintCanvas({
         show: (artist) => bindings.current.attribution.show(artist),
         hide: () => bindings.current.attribution.hide(),
       },
-      isRulerActive: () => bindings.current.isRulerActive(),
     });
 
     bindings.current.onReady(paint);
 
     return () => paint.destroy();
-  }, [contentRoot, footerRoot]);
+  }, [paintRoot]);
 
   return <canvas ref={canvasRef} className={styles.root} />;
 }

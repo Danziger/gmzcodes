@@ -7,13 +7,6 @@
   font-family: var(--font-josefin), sans-serif;
   font-size: 18px;
   line-height: 1.25;
-  transition: opacity linear 250ms;
-  opacity: 1;
-
-  :global(body[data-app-ruler]) & {
-    opacity: 0;
-    pointer-events: none;
-  }
 }
 
 .title {

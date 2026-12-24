@@ -23,9 +23,8 @@ export interface PaintAttribution {
   hide: () => void;
 }
 
-export interface PaintBindings extends Omit<JsPaintOptions, 'canvas' | 'contentRoot' | 'footerRoot'> {
-  contentRoot: RefObject<HTMLElement | null>;
-  footerRoot: RefObject<HTMLElement | null>;
+export interface PaintBindings extends Omit<JsPaintOptions, 'canvas' | 'paintRoot'> {
+  paintRoot: RefObject<HTMLElement | null>;
   onReady: (paint: JsPaint) => void;
 }
 
@@ -36,9 +35,12 @@ export interface PaintContext extends CanvasRenderingContext2D {
 
 export interface JsPaintOptions {
   canvas: HTMLCanvasElement;
-  contentRoot: HTMLElement;
-  footerRoot: HTMLElement;
+  paintRoot: HTMLElement;
   cursor: PaintCursor;
   attribution: PaintAttribution;
-  isRulerActive: () => boolean;
+}
+
+export interface PaintPoint {
+  clientX: number;
+  clientY: number;
 }

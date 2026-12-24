@@ -1,7 +1,14 @@
 import { addMetadata } from 'meta-png';
 
 import { COLOR_TO_FREQ, FILENAMES, FILENAME_ADJECTIVES } from './js-paint.constants';
-import type { ArtistCredit, JsPaintOptions, PaintAttribution, PaintContext, PaintCursor } from './js-paint.types';
+import type {
+  ArtistCredit,
+  JsPaintOptions,
+  PaintAttribution,
+  PaintContext,
+  PaintCursor,
+  PaintPoint,
+} from './js-paint.types';
 
 import { IS_DESKTOP, HAS_TOUCH, HAS_CURSOR } from '@/lib/browser.constants';
 import { rgbToHex } from '@/lib/color';
@@ -32,6 +39,18 @@ function playFill(style: string | CanvasGradient | CanvasPattern) {
 
   AudioService.playFreq(frequency);
   AudioService.resume();
+}
+
+function eventPoint(event: MouseEvent | TouchEvent): PaintPoint | null {
+  if ('touches' in event) {
+    const touch = event.touches[0] ?? event.changedTouches[0];
+
+    if (!touch) return null;
+
+    return { clientX: touch.clientX, clientY: touch.clientY };
+  }
+
+  return { clientX: event.clientX, clientY: event.clientY };
 }
 
 export class JsPaint {
@@ -72,21 +91,21 @@ export class JsPaint {
 
   lastDrawingIndex: number | null = null;
 
+  pointerInside = false;
+
   canvas: HTMLCanvasElement;
 
   ctx: PaintContext;
 
-  contentRoot: HTMLElement;
-
-  footerRoot: HTMLElement;
+  paintRoot: HTMLElement;
 
   cursor: PaintCursor;
 
   attribution: PaintAttribution;
 
-  isRulerActive: () => boolean;
-
   keysIntervalID: number | null = null;
+
+  resizeObserver: ResizeObserver | null = null;
 
   resetHybridModeImplementation = () => undefined;
 
@@ -97,11 +116,9 @@ export class JsPaint {
 
     this.canvas = options.canvas;
     this.ctx = context as PaintContext;
-    this.contentRoot = options.contentRoot;
-    this.footerRoot = options.footerRoot;
+    this.paintRoot = options.paintRoot;
     this.cursor = options.cursor;
     this.attribution = options.attribution;
-    this.isRulerActive = options.isRulerActive;
 
     this.handleTouchStart = this.handleTouchStart.bind(this);
     this.handleMouseDown = this.handleMouseDown.bind(this);
@@ -118,6 +135,8 @@ export class JsPaint {
   }
 
   addEventListeners() {
+    this.resizeObserver = new ResizeObserver(this.handleResize);
+    this.resizeObserver.observe(this.paintRoot);
     window.addEventListener('resize', this.handleResize);
 
     if (HAS_CURSOR) {
@@ -192,7 +211,45 @@ export class JsPaint {
 
     const { cursor } = this;
 
-    if (cursor) cursor.show();
+    if (cursor && this.pointerInside) cursor.show();
+  }
+
+  containsTarget(target: EventTarget | null) {
+    const element = eventElement(target);
+
+    return Boolean(element && this.paintRoot.contains(element));
+  }
+
+  containsPoint(clientX: number, clientY: number) {
+    const rect = this.paintRoot.getBoundingClientRect();
+
+    return clientX >= rect.left
+      && clientX <= rect.right
+      && clientY >= rect.top
+      && clientY <= rect.bottom;
+  }
+
+  canvasOffset(clientX: number, clientY: number) {
+    const rect = this.canvas.getBoundingClientRect();
+
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top,
+    };
+  }
+
+  viewportPoint(gridX: number, gridY: number) {
+    const rect = this.canvas.getBoundingClientRect();
+
+    return {
+      x: rect.left + gridX * this.unit + this.offsetLeft,
+      y: rect.top + gridY * this.unit + this.offsetTop,
+    };
+  }
+
+  hideCursorOutside() {
+    this.pointerInside = false;
+    this.cursor.hide();
   }
 
   // TOUCH EVENT HANDLING:
@@ -204,14 +261,14 @@ export class JsPaint {
 
     const target = eventElement(event.target);
 
-    if (isPaintControl(target)) return;
+    if (!this.containsTarget(target) || isPaintControl(target)) return;
 
     const touch = event.changedTouches[0] ?? event.touches[0];
 
     if (!touch) return;
 
     this.isMousePressed = true;
-    this.touch(touch.pageX, touch.pageY, true);
+    this.touch(touch.clientX, touch.clientY, true);
   }
 
   // MOUSE EVENT HANDLING:
@@ -224,12 +281,12 @@ export class JsPaint {
     const { which, target } = event;
     const element = eventElement(target);
 
-    if (isPaintControl(element)) return;
+    if (!this.containsTarget(element) || isPaintControl(element)) return;
 
     // PRIMARY = 1, WHEEL = 2, SECONDARY = 3
     if (which !== 2) {
       this.isMousePressed = true;
-      this.touch(event.pageX, event.pageY, which === 1);
+      this.touch(event.clientX, event.clientY, which === 1);
     }
   }
 
@@ -237,6 +294,8 @@ export class JsPaint {
     if (this.disabled) return;
 
     const target = eventElement(event.target);
+
+    if (!this.containsTarget(target)) return;
 
     if (!target || (target.tagName !== 'A'
       && target.parentElement?.tagName !== 'A' && window.getSelection()?.toString() === '')) {
@@ -251,17 +310,29 @@ export class JsPaint {
   }
 
   handleMove(event: MouseEvent | TouchEvent) {
+    if (this.keysIntervalID/* || this.disabled */) return;
+
+    const point = eventPoint(event);
+
+    if (!point) return;
+
+    const inside = this.containsPoint(point.clientX, point.clientY);
+
+    this.pointerInside = inside;
+
+    if (!inside && !this.drawing) {
+      this.hideCursorOutside();
+
+      return;
+    }
+
     // Just trying to make it fast. See https://stackoverflow.com/questions/63848298/touch-move-is-really-slow
     // e.preventDefault();
     event.stopPropagation();
 
-    if (this.keysIntervalID/* || this.disabled */) return;
+    if (inside) this.cursor.show();
 
-    const point = 'touches' in event ? event.touches[0] : event;
-
-    if (!point) return;
-
-    this.drag(point.pageX, point.pageY, event.target);
+    this.drag(point.clientX, point.clientY, event.target);
   }
 
   handleStop() {
@@ -277,7 +348,7 @@ export class JsPaint {
   // KEYBOARD EVENT HANDLING:
 
   handleKeyDown({ key, repeat, shiftKey }: KeyboardEvent) {
-    if (repeat || this.disabled) return;
+    if (repeat || this.disabled || !this.pointerInside) return;
 
     if (key === ' ' || (key === 'Shift' && this.isSpacePressed)) {
       this.isSpacePressed = true;
@@ -353,8 +424,8 @@ export class JsPaint {
     y += pressedKeys.ArrowDown ? 1 : 0;
 
     this.drag(
-      clamp(0, x, (window.innerWidth - 1) / this.unit | 0),
-      clamp(0, y, (window.innerHeight - 1) / this.unit | 0),
+      clamp(0, x, (this.paintRoot.clientWidth - 1) / this.unit | 0),
+      clamp(0, y, (this.paintRoot.clientHeight - 1) / this.unit | 0),
     );
   }
 
@@ -363,12 +434,14 @@ export class JsPaint {
   reset({
     vibrate = true,
   } = {}) {
-    const { canvas, ctx, scale } = this;
+    const { canvas, ctx, scale, paintRoot } = this;
+    const width = paintRoot.clientWidth;
+    const height = paintRoot.clientHeight;
 
     // TODO: Size the canvas as a multiple of `unit` (after scale) so downloads
     // don't crop partial edge pixels.
-    canvas.setAttribute('width', `${ window.innerWidth * scale }`);
-    canvas.setAttribute('height', `${ window.innerHeight * scale }`);
+    canvas.setAttribute('width', `${ width * scale }`);
+    canvas.setAttribute('height', `${ height * scale }`);
 
     ctx.fillStyle = JsPaint.BACKGROUND_COLOR;
 
@@ -376,7 +449,7 @@ export class JsPaint {
     ctx.webkitImageSmoothingEnabled = false;
     ctx.imageSmoothingEnabled = false;
 
-    ctx.fillRect(0, 0, window.innerWidth * scale, window.innerHeight * scale);
+    ctx.fillRect(0, 0, width * scale, height * scale);
 
     this.pristine = true;
     // this.lastDrawingIndex = null;
@@ -399,15 +472,17 @@ export class JsPaint {
     VibrationService.vibrate(100);
   }
 
-  touch(pageX: number | null, pageY: number | null, isPrimary: boolean, skipConversion = false) {
+  touch(clientX: number | null, clientY: number | null, isPrimary: boolean, skipConversion = false) {
     this.drawing = true;
 
     const { offsetLeft, offsetTop, unit } = this;
     const { cursor } = this;
-    const x = pageX ?? 0;
-    const y = pageY ?? 0;
-    const lastX = this.lastX = skipConversion ? x : Math.floor((x - offsetLeft) / unit);
-    const lastY = this.lastY = skipConversion ? y : Math.floor((y - offsetTop) / unit);
+    const point = skipConversion
+      ? { x: clientX ?? 0, y: clientY ?? 0 }
+      : this.canvasOffset(clientX ?? 0, clientY ?? 0);
+    const lastX = this.lastX = skipConversion ? point.x : Math.floor((point.x - offsetLeft) / unit);
+    const lastY = this.lastY = skipConversion ? point.y : Math.floor((point.y - offsetTop) / unit);
+    const viewport = this.viewportPoint(lastX, lastY);
 
     this.ctx.fillStyle = isPrimary ? this.color : JsPaint.BACKGROUND_COLOR;
 
@@ -416,22 +491,24 @@ export class JsPaint {
     } catch { /* Continue updating the cursor as normal. */ }
 
     requestAnimationFrame(() => {
-      if (cursor) cursor.update(lastX * unit + offsetLeft, lastY * unit + offsetTop, `${ lastX + 1 } , ${ lastY + 1 }`);
+      if (cursor) cursor.update(viewport.x, viewport.y, `${ lastX + 1 } , ${ lastY + 1 }`);
 
       this.paintPixel(lastX, lastY);
     });
   }
 
-  drag(pageX: number, pageY: number, target?: EventTarget | null) {
+  drag(clientX: number, clientY: number, target?: EventTarget | null) {
     requestAnimationFrame(() => {
       const { offsetLeft, offsetTop, unit, scaledUnit, lastX, lastY, drawing } = this;
       const previousX = lastX ?? 0;
       const previousY = lastY ?? 0;
-      const x = target ? Math.floor((pageX - offsetLeft) / unit) : pageX;
-      const y = target ? Math.floor((pageY - offsetTop) / unit) : pageY;
+      const offset = target ? this.canvasOffset(clientX, clientY) : { x: clientX, y: clientY };
+      const x = target ? Math.floor((offset.x - offsetLeft) / unit) : clientX;
+      const y = target ? Math.floor((offset.y - offsetTop) / unit) : clientY;
       const w = Math.abs(x - previousX);
       const h = Math.abs(y - previousY);
       const hasPositionChanged = this.lastX !== x || this.lastY !== y;
+      const viewport = this.viewportPoint(x, y);
 
       this.lastX = x;
       this.lastY = y;
@@ -441,7 +518,7 @@ export class JsPaint {
       if (!cursor) return;
 
       // TODO: Consider updating the cursor position continuously if in interactive mode:
-      if (hasPositionChanged) cursor.update(x * unit + offsetLeft, y * unit + offsetTop, `${ x + 1 } , ${ y + 1 }`);
+      if (hasPositionChanged) cursor.update(viewport.x, viewport.y, `${ x + 1 } , ${ y + 1 }`);
 
       if (!drawing) cursor.setModeForElement(eventElement(target ?? null));
 
@@ -471,7 +548,11 @@ export class JsPaint {
   }
 
   paintPixel(x: number, y: number) {
-    const { ctx, scaledUnit, offsetLeft, offsetTop } = this;
+    const { ctx, scaledUnit, offsetLeft, offsetTop, canvas } = this;
+    const maxX = Math.ceil(canvas.width / scaledUnit);
+    const maxY = Math.ceil(canvas.height / scaledUnit);
+
+    if (x < 0 || y < 0 || x >= maxX || y >= maxY) return;
 
     this.pristine = false;
 
@@ -597,7 +678,7 @@ export class JsPaint {
   // DRAW (UPLOAD) IMAGE:
 
   drawImage(canvas: HTMLCanvasElement) {
-    const { ctx, unit } = this;
+    const { ctx, unit, paintRoot } = this;
 
     const roundedWidth = roundStep(canvas.width, unit);
     const roundedHeight = roundStep(canvas.height, unit);
@@ -608,8 +689,8 @@ export class JsPaint {
 
     if (!isClear) return;
 
-    const dx = roundStep((window.innerWidth - roundedWidth) / 2, unit);
-    const dy = roundStep((window.innerHeight - roundedHeight) / 2, unit);
+    const dx = roundStep((paintRoot.clientWidth - roundedWidth) / 2, unit);
+    const dy = roundStep((paintRoot.clientHeight - roundedHeight) / 2, unit);
 
     // TODO: Consider setting `scale` globally in JsPaint:
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
@@ -665,14 +746,10 @@ export class JsPaint {
       authorMetadataPromise,
     ]);
 
-    const rulerActive = this.isRulerActive();
-
-    const availableWidth = document.body.offsetWidth / this.unit;
-    const startY = rulerActive ? 0 : this.contentRoot.getBoundingClientRect().bottom;
-    const endY = rulerActive ? document.body.offsetHeight : this.footerRoot.getBoundingClientRect().top;
-    const availableHeight = (endY - startY) / this.unit;
+    const availableWidth = this.paintRoot.clientWidth / this.unit;
+    const availableHeight = this.paintRoot.clientHeight / this.unit;
     const initialX = Math.round(availableWidth / 2 - imageWidth / 2);
-    const initialY = Math.round(startY / this.unit + availableHeight / 2 - imageHeight / 2);
+    const initialY = Math.round(availableHeight / 2 - imageHeight / 2);
 
     let prevColor: string | null = null;
     let prevX: number | null = null;
@@ -757,6 +834,7 @@ export class JsPaint {
   }
 
   destroy() {
+    this.resizeObserver?.disconnect();
     window.clearInterval(this.keysIntervalID ?? undefined);
     window.removeEventListener('resize', this.handleResize);
     document.removeEventListener('mousedown', this.handleMouseDown);

@@ -2,12 +2,29 @@
 
 import { clsx } from 'clsx';
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { useLinkEffect } from '../cyber-link/cyber-link.component';
 import linkStyles from '../cyber-link/cyber-link.module.scss';
 
+import { NavNotch } from './components/notch/notch.component';
 import styles from './nav.module.scss';
+import type { NavNotchBox, NavNotchState, NavProps } from './nav.types';
+import {
+  NAV_NOTCH_BORDER,
+  NAV_NOTCH_BORDER_COLOR,
+  NAV_NOTCH_VIEWBOX_WIDTH,
+  currentNav,
+  notchLean,
+} from './nav.utils';
 
 import { Link } from '@/components/common/link/link.component';
 import { VibrationService } from '@/lib/vibration';
@@ -20,28 +37,28 @@ const ONE_PAGE_LOVE_HEART = 'M44.78,14.85,29.18.74v0A14.47,14.47,0,0,0,22.59,6.6
 const ONE_PAGE_LOVE_HIGHLIGHT = 'M42.27,17.82c-7.52,0-13.33-5.27-13.33-13.65h2.69A10.66,10.66,0,0,0,'
   + '42.27,14.82a10.8,10.8,0,0,0,3.27-.52l.92,2.85A13.6,13.6,0,0,1,42.27,17.82Z';
 
-interface NavProps {
-  onMagic: () => void;
-  onClear: () => void;
-  onDownload: () => void;
-  onUpload: (file: File) => void;
-  onRuler: (open: boolean) => void;
-  onMenu: (open: boolean) => void;
-}
-
 export function Nav({
   onMagic,
   onClear,
   onDownload,
   onUpload,
-  onRuler,
   onMenu,
 }: NavProps) {
+  const pathname = usePathname();
+  const current = currentNav(pathname);
+  const [collapseItems, setCollapseItems] = useState(false);
   const logo = useLinkEffect();
   const github = useLinkEffect();
+  const navRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
+  const libsRef = useRef<HTMLAnchorElement>(null);
+  const blogRef = useRef<HTMLAnchorElement>(null);
+  const cvRef = useRef<HTMLAnchorElement>(null);
+  const activeXRef = useRef<NavNotchBox | null>(null);
+  const lastActiveMove = useRef(0);
+  const activeGen = useRef(0);
+  const [activeNotch, setActiveNotch] = useState<NavNotchState | null>(null);
   const [open, setOpen] = useState(false);
-  const [rulerOn, setRulerOn] = useState(false);
   const vibrationOn = useSyncExternalStore(
     VibrationService.subscribe,
     () => VibrationService.enabled,
@@ -60,7 +77,7 @@ export function Nav({
     VibrationService.vibrate(100);
     openRef.current = next;
     setOpen(next);
-    onMenu(next);
+    onMenu?.(next);
   }, [onMenu]);
 
   useEffect(() => {
@@ -97,14 +114,10 @@ export function Nav({
       if (action && isChecked === true) action.setAttribute('aria-checked', 'false');
       if (action && isChecked === false) action.setAttribute('aria-checked', 'true');
 
-      if (isChecked === null || id === 'ruler') setMenu(false);
+      if (isChecked === null) setMenu(false);
 
-      if (id === 'clear') onClear();
-      if (id === 'download') onDownload();
-      if (id === 'ruler') {
-        setRulerOn(!isChecked);
-        onRuler(!isChecked);
-      }
+      if (id === 'clear') onClear?.();
+      if (id === 'download') onDownload?.();
       if (id === 'vibration') {
         if (isChecked) VibrationService.disable();
         else VibrationService.enable();
@@ -124,14 +137,83 @@ export function Nav({
       document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('click', onClick);
     };
-  }, [open, onClear, onDownload, onRuler, setMenu]);
+  }, [open, onClear, onDownload, setMenu]);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const item = current === 'home' ? logoRef.current
+      : current === 'libs' ? libsRef.current
+        : current === 'blog' ? blogRef.current
+          : current === 'cv' ? cvRef.current
+            : null;
+
+    if (!nav) return undefined;
+
+    const measure = () => {
+      if (!item) {
+        activeXRef.current = null;
+        setActiveNotch(null);
+
+        return;
+      }
+
+      const nextX = item.offsetLeft + (item.offsetWidth - NAV_NOTCH_VIEWBOX_WIDTH) / 2;
+      const width = NAV_NOTCH_VIEWBOX_WIDTH;
+      const prev = activeXRef.current;
+
+      if (prev && prev.x === nextX && prev.width === width) return;
+
+      activeXRef.current = { x: nextX, width };
+      const now = performance.now();
+      const rapid = prev != null && lastActiveMove.current !== 0 && now - lastActiveMove.current < 80;
+
+      if (prev != null && prev.x !== nextX) lastActiveMove.current = now;
+
+      const lean = prev == null || rapid ? 0 : notchLean(prev.x, nextX);
+      const generation = ++activeGen.current;
+
+      if (lean === 0 || prev == null) {
+        setActiveNotch({
+          x: nextX, width, lean: 0, instant: true,
+        });
+
+        return;
+      }
+
+      setActiveNotch({
+        x: prev.x, width, lean, instant: true,
+      });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (generation !== activeGen.current) return;
+
+          setActiveNotch({
+            x: nextX, width, lean: 0, instant: false,
+          });
+        });
+      });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+
+    observer.observe(nav);
+    if (item) observer.observe(item);
+    window.addEventListener('resize', measure);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [current, collapseItems]);
 
   return (
-    <nav className={styles.root}>
+    <nav ref={navRef} className={styles.root}>
       <Link
         ref={logoRef}
-        className={clsx(linkStyles.root, styles.logoLink)}
+        className={clsx(linkStyles.root, styles.item, styles.logoLink)}
         href="/"
+        aria-current={current === 'home' ? 'page' : undefined}
         style={logo.style}
         onMouseEnter={logo.onMouseEnter}
         onMouseLeave={logo.onMouseLeave}
@@ -148,6 +230,53 @@ export function Nav({
         <span className={clsx(linkStyles.linkEffect, styles.logoLinkEffect)} aria-hidden="true">GMZcodes</span>
       </Link>
 
+      { collapseItems ? (<>
+        <button
+          type="button"
+          className={styles.item}
+          aria-haspopup="true"
+          aria-expanded={open}
+          aria-controls="menu"
+          aria-label="Actions Menu"
+          onClick={(event) => {
+            event.stopPropagation();
+            setMenu(!open);
+          }}
+        >
+          <div className={clsx(styles.hamburgerIconWrapper)}>
+            <div className={clsx(styles.hamburgerIcon, { [styles.hamburgerCloseIcon]: open })} />
+          </div>
+        </button>
+      </>) : (<>
+        <Link
+          ref={libsRef}
+          className={clsx(linkStyles.root, styles.item)}
+          href="/libs"
+          aria-current={current === 'libs' ? 'page' : undefined}
+        >
+          Libs
+        </Link>
+
+        <Link
+          ref={blogRef}
+          className={clsx(linkStyles.root, styles.item)}
+          href="/blog"
+          aria-current={current === 'blog' ? 'page' : undefined}
+        >
+          Blog
+        </Link>
+
+        <Link
+          ref={cvRef}
+          className={clsx(linkStyles.root, styles.item)}
+          href="/libs"
+          aria-current={current === 'cv' ? 'page' : undefined}
+        >
+          CV
+        </Link>
+      </>) } 
+
+      { /*  
       <button type="button" className={styles.button} aria-label="Magic Drawing" onClick={onMagic}>
         <Image
           className={styles.buttonIcon}
@@ -180,21 +309,7 @@ export function Nav({
           </g>
         </svg>
       </Link>
-
-      <button
-        type="button"
-        className={clsx(styles.button, styles.menuButton)}
-        aria-haspopup="true"
-        aria-expanded={open}
-        aria-controls="menu"
-        aria-label="Actions Menu"
-        onClick={(event) => {
-          event.stopPropagation();
-          setMenu(!open);
-        }}
-      >
-        <div className={clsx(styles.icon, open && styles.iconClose)} />
-      </button>
+      */ }
 
       <div id="menu" className={clsx(styles.menuWrapper, open && styles.menuOpen)} aria-labelledby="menuButton">
         <div className={styles.menuScroll}>
@@ -238,27 +353,11 @@ export function Nav({
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0];
 
-                    if (file) onUpload(file);
+                    if (file) onUpload?.(file);
                     event.currentTarget.value = '';
                   }}
                 />
               </label>
-            </li>
-            <li className={styles.li} role="none">
-              <button
-                type="button"
-                className={styles.action}
-                role="menuitemcheckbox"
-                aria-checked={rulerOn}
-                id="ruler"
-                data-nav-action=""
-                tabIndex={open ? 0 : -1}
-              >
-                <span className={styles.actionTitle}>Focus Mode</span>
-                <span className={styles.actionDescription}>
-                  Hide all my personal information and focus on your creation.
-                </span>
-              </button>
             </li>
             <li className={styles.li} role="none">
               <button
@@ -316,6 +415,13 @@ export function Nav({
           </ul>
         </div>
       </div>
+      {activeNotch ? (
+        <NavNotch
+          notch={activeNotch}
+          border={NAV_NOTCH_BORDER}
+          borderColor={NAV_NOTCH_BORDER_COLOR}
+        />
+      ) : null}
     </nav>
   );
 }

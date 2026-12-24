@@ -2,9 +2,62 @@
 @use '../../../styles/mixins/media-queries';
 
 .root {
-  position: relative;
+  --elementPaddingX: 16px;
+  --elementPaddingY: 16px;
+  --notch-border: 2px;
+  --notch-border-color: rgb(223, 223, 223);
+  --notch-depth: 7px;
+  --notch-fill: #fff;
+  --motion: 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  backdrop-filter: blur(16px);
+  background: rgb(255, 255, 255, .75);
   display: flex;
   justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin: 0 -16px;
+  width: auto;
+  overflow: visible;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: var(--notch-border);
+    background: var(--notch-border-color);
+    pointer-events: none;
+  }
+
+  @include media-queries.above(md) {
+    --elementPadding: 32px;
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--elementPaddingX);
+  padding-block: var(--elementPaddingY);
+  min-width: calc(24px + (var(--elementPaddingX) * 2));
+  box-sizing: border-box;
+  /*
+  &:first-child {
+    margin-left: calc(-1 * var(--elementPaddingX));
+  }
+
+  &:last-of-type {
+    margin-right: calc(-1 * var(--elementPaddingX));
+  }
+  */
 }
 
 // LOGO:
@@ -12,13 +65,6 @@
 // TODO: Fold side padding into header link/button hit targets so the full
 // padded area is clickable (not only the icon/text box).
 .logoLink {
-  position: relative;
-  padding: 32px 0 8px;
-  font-size: 12px;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  outline: none;
   overflow: visible;
   z-index: 2;
   margin-right: auto;
@@ -55,101 +101,31 @@
   }
 }
 
-// TOP-RIGHT BUTTONS:
-
-.button {
-  position: relative;
-  box-sizing: border-box;
-  padding: 32px 16px 8px;
-  width: 56px;
-
-  @include media-queries.above(xs) {
-    padding: 32px 24px 8px;
-    width: 72px;
-  }
-
-  .buttonIcon {
-    pointer-events: none;
-    width: 24px;
-    height: 24px;
-  }
-
-  :global(body[data-app-hover]) &:hover > .buttonIcon {
-    animation: shake .5s;
-    animation-iteration-count: infinite;
-  }
-
-  :global(body[data-app-hover]) &:hover .icon {
-    animation: shake-variables .5s;
-    animation-iteration-count: infinite;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    width: 0;
-    height: 0;
-    z-index: -1;
-    background: #000;
-    border-radius: 100%;
-    transform: translate(-50%, -50%);
-    transition: all linear 100ms;
-  }
-
-  :global(body[data-app-focus]) &:focus::after {
-    width: 6px;
-    height: 6px;
-  }
-}
-
-.onePageLoveSvg {
-  transform: translate(0, 4px);
-
-  & .cls1 {
-    fill: #F0F;
-  }
-
-  & .cls2 {
-    clip-path: url('#clip-path')
-  }
-
-  & .cls3 {
-    fill: #707;
-  }
-
-  & .cls4 {
-    fill: #FFF;
-  }
-}
-
-.menuButton {
-  z-index: 2;
-  margin-right: -16px;
-
-  @include media-queries.above(xs) {
-    margin-right: -24px;
-  }
-}
-
 // HAMBURGER ICON:
 
-.icon,
-.icon::before,
-.icon::after {
+.hamburgerIconWrapper {
+  position: relative;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  font-size: 24px;
+  z-index: 999;
+}
+
+.hamburgerIcon,
+.hamburgerIcon::before,
+.hamburgerIcon::after {
   position: absolute;
   display: block;
-  left: 0;
   transition: all linear 150ms;
   border-radius: 4px;
   background: black;
 }
 
-.icon {
+.hamburgerIcon {
   height: 2px;
-  width: 24px;
-  top: 46px;
+  width: 100%;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, 0) var(--shakeTransform, translate(0, 0));
   pointer-events: none;
@@ -170,7 +146,7 @@
     top: -5px;
   }
 
-  &.iconClose {
+  &.hamburgerCloseIcon {
     transform: translate(-50%, -2px) scale3d(.8, .8, .8) var(--shakeTransform, translate(0, 0));
     background: transparent;
 

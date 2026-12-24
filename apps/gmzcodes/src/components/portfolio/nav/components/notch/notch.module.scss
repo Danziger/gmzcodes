@@ -1,0 +1,42 @@
+.notch {
+  position: absolute;
+  bottom: calc(-1 * var(--notch-border));
+  left: 0;
+  z-index: 3;
+  height: calc(var(--notch-border) + var(--notch-depth));
+  pointer-events: none;
+  transition: transform var(--motion), width var(--motion);
+}
+
+.notchShape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.notchFill {
+  fill: var(--notch-fill, #fff);
+  transition: d var(--motion);
+}
+
+.notchStroke {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  transition: d var(--motion);
+}
+
+.notch[data-instant='true'],
+.notch[data-instant='true'] .notchFill,
+.notch[data-instant='true'] .notchStroke {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notch,
+  .notchFill,
+  .notchStroke {
+    transition: none;
+  }
+}

@@ -1,0 +1,17 @@
+.placeholders {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 0 48px;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20vh;
+  border: 2px dashed rgb(0, 0, 255, .35);
+  background: rgb(0, 0, 255, .04);
+  color: #00f;
+  font-size: 18px;
+}

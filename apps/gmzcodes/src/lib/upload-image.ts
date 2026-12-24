@@ -11,16 +11,14 @@ interface UploadMetadata {
 
 export async function drawUploadedImage(imageFile: File, jsPaint: JsPaint) {
   function eightBit(img: HTMLImageElement, metadata: UploadMetadata, pixelSize: number) {
-    const {
-      devicePixelRatio = 1,
-      innerWidth,
-      innerHeight,
-    } = window;
+    const { devicePixelRatio = 1 } = window;
+    const paintWidth = jsPaint.canvas.clientWidth;
+    const paintHeight = jsPaint.canvas.clientHeight;
 
     if (
       metadata.devicePixelRatio === devicePixelRatio
-      && img.width === innerWidth * devicePixelRatio
-      && img.height === innerHeight * devicePixelRatio
+      && img.width === paintWidth * devicePixelRatio
+      && img.height === paintHeight * devicePixelRatio
       && imageFile.lastModified - metadata.lastModified < 4000
     ) {
       jsPaint.ctx.drawImage(img, 0, 0);
