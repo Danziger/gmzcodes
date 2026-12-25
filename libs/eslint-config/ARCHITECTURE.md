@@ -492,6 +492,8 @@ A unit's styles live in `name.module.scss`. Class selectors are camelCase, so th
 
 CSS modules already scope the class to the file. BEM, SMACSS, kebab-case, and snake_case are unused.
 
+The app imports the shared reset once at the root, from `@gmzcodes/styling/reset`. Call `installFocusActive()` from `@gmzcodes/styling/focus-active` on every page that loads that reset. Component styles stay in modules. `.noBreak`, `.visuallyHidden`, and `.focusActive` are the global-class exceptions.
+
 `clsx` joins conditional classes. `class-variance-authority` describes variants. Both take classes from the module.
 
 ```tsx

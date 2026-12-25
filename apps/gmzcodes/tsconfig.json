@@ -11,7 +11,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@gmzcodes/corre": ["../../libs/corre/src/index.ts"]
+      "@gmzcodes/corre": ["../../libs/corre/src/index.ts"],
+      "@gmzcodes/styling/focus-active": ["../../libs/styling/src/focus-active.js"]
     }
   },
   "include": [

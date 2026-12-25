@@ -89,6 +89,8 @@ Nx Release uses **independent versioning** per lib (`nx.json` → `release.proje
 - Monorepo consumers: `"@gmzcodes/corre": "workspace:*"` (no publish needed)
 - External consumers: `pnpm add @gmzcodes/corre`
 
+Publishable libs: `@gmzcodes/corre`, `@gmzcodes/eslint-config`, `@gmzcodes/styling`.
+
 CI can run `nx release publish` with an `NPM_TOKEN` secret on tag push or manual dispatch.
 
 <br />

@@ -22,22 +22,6 @@ export const person = {
   ],
 };
 
-// Runs during HTML parse, before first paint. visualViewport is only available in the browser.
-export const viewportHeightScript = `
-(() => {
-  const updateViewportHeight = () => {
-    const viewport = window.visualViewport;
-
-    if (!viewport) return;
-
-    document.documentElement.style.setProperty('--viewportHeight', viewport.height + 'px');
-  };
-
-  updateViewportHeight();
-  window.visualViewport?.addEventListener('resize', updateViewportHeight);
-})();
-`.trim();
-
 const ogImage = {
   url: 'https://gmzcodes.com/og.png',
   width: 1200,

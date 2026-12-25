@@ -1,18 +1,20 @@
-@use '../../../../../styles/mixins/media-queries';
+@use '@gmzcodes/styling/mixins/media-queries';
 @use '../../../../../styles/animations/shake';
+@use '@gmzcodes/styling/mixins/hover';
 
 .root {
   --paintInset: 16px;
 
   position: relative;
   width: auto;
-  min-height: calc(var(--viewportHeight, 100vh) - (var(--paintInset) * 2));
+  min-height: calc(100svh - (var(--paintInset) * 2));
   margin: var(--paintInset);
   overflow: hidden;
   box-sizing: border-box;
   border: 2px solid #000;
   background: #fff;
   user-select: none;
+  touch-action: none;
 
   :global(body[data-app-hover]) & {
     cursor: none;
@@ -83,9 +85,11 @@
     box-shadow: 0 0 24px 4px var(--shadow, rgb(0, 0, 0, 0.25));
   }
 
-  :global(body[data-app-hover]) &:hover::before {
-    transform: scale(1.25);
-    box-shadow: 0 0 24px 8px var(--shadow, rgb(0, 0, 0, 0.25));
+  @include hover.hover {
+    &:hover::before {
+      transform: scale(1.25);
+      box-shadow: 0 0 24px 8px var(--shadow, rgb(0, 0, 0, 0.25));
+    }
   }
 
   &::after {
@@ -102,7 +106,7 @@
     transition: all linear 100ms;
   }
 
-  :global(body[data-app-focus]) &:focus::after {
+  :global(.focusActive) &:focus::after {
     width: 6px;
     height: 6px;
   }
@@ -122,8 +126,10 @@
   transform: translate(0, 3px);
   white-space: nowrap;
 
-  :global(body[data-app-hover]) &:hover {
-    animation: shake 0.5s infinite;
+  @include hover.hover {
+    &:hover {
+      animation: shake 0.5s infinite;
+    }
   }
 }
 

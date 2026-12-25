@@ -1,1 +1,11 @@
-@use './reset';
+@use '@gmzcodes/styling/reset';
+@use '@gmzcodes/styling/utilities';
+
+html,
+body {
+  background: #fff;
+}
+
+body {
+  font-family: var(--font-josefin), sans-serif;
+}

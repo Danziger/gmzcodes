@@ -1,24 +1,9 @@
 import Link from 'next/link';
 
+import { libs } from './libs.constants';
+
 import libsIndex from '@/styles/libs-index.module.scss';
 import styles from '@/styles/site-page.module.scss';
-
-const libs = [
-  {
-    name: 'corre',
-    description: 'Declarative React hooks for setTimeout, setInterval, requestAnimationFrame, and throttling.',
-    npmName: '@gmzcodes/corre',
-    status: 'stable',
-    docsPath: '/libs/corre',
-  },
-  {
-    name: 'eslint-config',
-    description: 'Shared ESLint, Stylelint, and EditorConfig presets for Astro, Next.js, React, Node, and plain JS/TS.',
-    npmName: '@gmzcodes/eslint-config',
-    status: 'stable',
-    docsPath: null,
-  },
-];
 
 export function LibsPage() {
   return (

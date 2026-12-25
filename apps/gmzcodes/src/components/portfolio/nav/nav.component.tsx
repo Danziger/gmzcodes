@@ -16,8 +16,9 @@ import { useLinkEffect } from '../cyber-link/cyber-link.component';
 import linkStyles from '../cyber-link/cyber-link.module.scss';
 
 import { NavNotch } from './components/notch/notch.component';
+import { navItems } from './nav.constants';
 import styles from './nav.module.scss';
-import type { NavNotchBox, NavNotchState, NavProps } from './nav.types';
+import type { NavItemRefs, NavNotchBox, NavNotchState, NavProps } from './nav.types';
 import {
   NAV_NOTCH_BORDER,
   NAV_NOTCH_BORDER_COLOR,
@@ -51,9 +52,7 @@ export function Nav({
   const github = useLinkEffect();
   const navRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
-  const libsRef = useRef<HTMLAnchorElement>(null);
-  const blogRef = useRef<HTMLAnchorElement>(null);
-  const cvRef = useRef<HTMLAnchorElement>(null);
+  const itemRefs = useRef<NavItemRefs>({});
   const activeXRef = useRef<NavNotchBox | null>(null);
   const lastActiveMove = useRef(0);
   const activeGen = useRef(0);
@@ -142,10 +141,8 @@ export function Nav({
   useLayoutEffect(() => {
     const nav = navRef.current;
     const item = current === 'home' ? logoRef.current
-      : current === 'libs' ? libsRef.current
-        : current === 'blog' ? blogRef.current
-          : current === 'cv' ? cvRef.current
-            : null;
+      : current ? itemRefs.current[current] ?? null
+        : null;
 
     if (!nav) return undefined;
 
@@ -248,32 +245,19 @@ export function Nav({
           </div>
         </button>
       </>) : (<>
-        <Link
-          ref={libsRef}
-          className={clsx(linkStyles.root, styles.item)}
-          href="/libs"
-          aria-current={current === 'libs' ? 'page' : undefined}
-        >
-          Libs
-        </Link>
-
-        <Link
-          ref={blogRef}
-          className={clsx(linkStyles.root, styles.item)}
-          href="/blog"
-          aria-current={current === 'blog' ? 'page' : undefined}
-        >
-          Blog
-        </Link>
-
-        <Link
-          ref={cvRef}
-          className={clsx(linkStyles.root, styles.item)}
-          href="/libs"
-          aria-current={current === 'cv' ? 'page' : undefined}
-        >
-          CV
-        </Link>
+        {navItems.map((item) => (
+          <Link
+            key={item.id}
+            ref={(node) => {
+              itemRefs.current[item.id] = node;
+            }}
+            className={clsx(linkStyles.root, styles.item)}
+            href={item.href}
+            aria-current={current === item.id ? 'page' : undefined}
+          >
+            {item.label}
+          </Link>
+        ))}
       </>) } 
 
       { /*  

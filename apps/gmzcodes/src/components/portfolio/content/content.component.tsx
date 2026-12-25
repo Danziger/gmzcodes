@@ -25,9 +25,6 @@ export const Content = forwardRef<HTMLElement>(function Content(_, ref) {
         <CyberLink href="https://stackoverflow.com/users/3723993/danziger">Stack&nbsp;Overflow</CyberLink>{' '}
         <CyberLink href="https://github.com/danziger">GitHub</CyberLink>{' '}
         <CyberLink href="https://www.npmjs.com/~danziger">NPM</CyberLink>{' '}
-        <CyberLink href="/dani-gamez-franco-cv-2026.02.11.pdf" target="_blank">CV</CyberLink>{' '}
-        <CyberLink href="/blog">Blog</CyberLink>{' '}
-        <CyberLink href="/libs">Libs</CyberLink>{' '}
       </section>
     </main>
   );

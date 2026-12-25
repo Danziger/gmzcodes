@@ -1,5 +1,6 @@
 @use '../../../styles/animations/shake';
-@use '../../../styles/mixins/media-queries';
+@use '@gmzcodes/styling/mixins/hover';
+@use '@gmzcodes/styling/mixins/media-queries';
 
 .root {
   --elementPaddingX: 16px;
@@ -10,19 +11,25 @@
   --notch-fill: #fff;
   --motion: 180ms cubic-bezier(0.2, 0, 0, 1);
 
-  position: sticky;
+  position: fixed;
+  width: 100%;
+  max-width: 800px;
   top: 0;
   z-index: 999;
   backdrop-filter: blur(16px);
   background: rgb(255, 255, 255, .75);
   display: flex;
   justify-content: space-between;
+  font-family: var(--font-josefin), sans-serif;
+  color: #000;
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  margin: 0 -16px;
-  width: auto;
+  // margin: 0 -16px;
+  // width: auto;
   overflow: visible;
+  left: 50%;
+  transform: translateX(-50%);
 
   &::after {
     content: '';
@@ -69,9 +76,11 @@
   z-index: 2;
   margin-right: auto;
 
-  :global(body[data-app-hover]) &:hover .logoImg {
-    animation: shake .5s;
-    animation-iteration-count: infinite;
+  @include hover.hover {
+    &:hover .logoImg {
+      animation: shake .5s;
+      animation-iteration-count: infinite;
+    }
   }
 }
 
@@ -89,8 +98,10 @@
 }
 
 .logoLinkEffect {
-  top: 39px;
-  left: 48px;
+  top: calc(var(--elementPaddingY) + 8px);
+  right: var(--elementPaddingX);
+  left: calc(var(--elementPaddingX) + 48px);
+  line-height: 16px;
 
   &::before {
     top: 0;
@@ -172,7 +183,7 @@
   position: fixed;
   top: 0;
   right: 0;
-  max-height: var(--viewportHeight, 100vh);
+  max-height: 100svh;
   height: 100%;
   width: 100%;
   transform: translateZ(0);
@@ -221,7 +232,7 @@
 .menuScroll {
   overflow: hidden auto;
   margin: auto;
-  max-height: var(--viewportHeight, 100vh);
+  max-height: 100svh;
   width: 100%;
   overscroll-behavior: none;
 }
@@ -292,11 +303,13 @@
     }
   }
 
-  :global(body[data-app-hover]) &:hover::before {
-    background: rgb(0, 0, 0, .03125);
+  @include hover.hover {
+    &:hover::before {
+      background: rgb(0, 0, 0, .03125);
+    }
   }
 
-  :global(body[data-app-focus]) &:focus::before {
+  :global(.focusActive) &:focus::before {
     border: 1px dotted black;
   }
 
@@ -367,9 +380,11 @@
     height: 16px;
   }
 
-  :global(body[data-app-hover]) &:hover > .githubLinkIcon {
-    animation: shake .5s;
-    animation-iteration-count: infinite;
+  @include hover.hover {
+    &:hover > .githubLinkIcon {
+      animation: shake .5s;
+      animation-iteration-count: infinite;
+    }
   }
 
   .githubLinkEffect {

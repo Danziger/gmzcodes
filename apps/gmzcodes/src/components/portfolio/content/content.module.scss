@@ -1,4 +1,4 @@
-@use '../../../styles/mixins/media-queries';
+@use '@gmzcodes/styling/mixins/media-queries';
 
 .root {
   position: relative;
@@ -31,4 +31,6 @@
   padding-top: 16px;
 }
 
-// .links { }
+.links {
+  color: #000;
+}

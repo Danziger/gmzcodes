@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import styles from './home.module.scss';
 
-import { HAS_CURSOR, IS_DESKTOP } from '@/lib/browser.constants';
+import { HAS_CURSOR } from '@/lib/browser.constants';
 import appStyles from '@/components/portfolio/app/app.module.scss';
 import { Content } from '@/components/portfolio/content/content.component';
 import { Footer } from '@/components/portfolio/footer/footer.component';
@@ -19,37 +19,10 @@ export function HomePage() {
 
     return () => {
       document.body.removeAttribute('data-app-hover');
-      document.body.removeAttribute('data-app-focus');
     };
   }, []);
 
-  useEffect(() => {
-    if (!IS_DESKTOP) return undefined;
-
-    let focusActive = false;
-    const disableFocus = () => {
-      focusActive = false;
-      document.body.removeAttribute('data-app-focus');
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Tab' && !focusActive) {
-        focusActive = true;
-        document.body.setAttribute('data-app-focus', '');
-      } else if (event.key === 'Escape' && focusActive) {
-        disableFocus();
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    document.addEventListener('mousedown', disableFocus);
-    document.addEventListener('touchstart', disableFocus);
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('mousedown', disableFocus);
-      document.removeEventListener('touchstart', disableFocus);
-    };
-  }, []);
+  // TODO: Move nav JsPaint actions to paint area.
 
   return (
     <>

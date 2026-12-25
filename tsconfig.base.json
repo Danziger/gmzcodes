@@ -26,6 +26,9 @@
       ],
       "@gmzcodes/eslint-config/*": [
         "libs/eslint-config/src/*"
+      ],
+      "@gmzcodes/styling/focus-active": [
+        "libs/styling/src/focus-active.js"
       ]
     },
     "strict": true,
