@@ -1,10 +1,10 @@
-import essayStyles from './stack.module.scss';
+import essayStyles from './blog-stack.module.scss';
 
 import { Link } from '@/components/common/link/link.component';
 import { PageHeader } from '@/components/common/page-header/page-header.component';
 import styles from '@/styles/site-page.module.scss';
 
-export function StackPage() {
+export function BlogStackPage() {
   return (
     <main className={styles.main}>
       <PageHeader
@@ -78,7 +78,11 @@ export function StackPage() {
           The habit should not: pick the stack that lets the product ship, then spend complexity
           where failure is expensive.
         </p>
-        <p className={styles.nav}><Link href="/">← Home</Link></p>
+        <p className={styles.nav}>
+          <Link href="/blog">← Blog</Link>
+          {' · '}
+          <Link href="/">Home</Link>
+        </p>
       </article>
     </main>
   );

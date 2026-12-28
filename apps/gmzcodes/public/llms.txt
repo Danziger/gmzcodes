@@ -10,7 +10,6 @@ Dani Gámez Franco - Staff Software Engineer · Web3, DeFi & Wallet Infra System
 ## Pages
 
 - Home: https://gmzcodes.com/
-- Stack: https://gmzcodes.com/stack/
 - Blog: https://gmzcodes.com/blog/
 - Libs: https://gmzcodes.com/libs/
 - CV: https://gmzcodes.com/dani-gamez-franco-cv-2026.12.28.pdf

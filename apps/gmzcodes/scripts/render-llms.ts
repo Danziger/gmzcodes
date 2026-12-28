@@ -14,7 +14,6 @@ ${ profileDescription }
 ## Pages
 
 - Home: ${ profile.siteUrl }/
-- Stack: ${ profile.siteUrl }/stack/
 - Blog: ${ profile.siteUrl }/blog/
 - Libs: ${ profile.siteUrl }/libs/
 - CV: ${ profile.siteUrl }${ profile.cvPath }

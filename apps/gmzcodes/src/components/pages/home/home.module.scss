@@ -1,5 +1,3 @@
-@use '@gmzcodes/styling/mixins/media-queries';
-
 :global(html) {
   scroll-behavior: smooth;
 }
@@ -7,19 +5,5 @@
 @media (prefers-reduced-motion: reduce) {
   :global(html) {
     scroll-behavior: auto;
-  }
-}
-
-.sections {
-  position: relative;
-  z-index: 10;
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 32px 16px 0;
-  box-sizing: border-box;
-
-  @include media-queries.above(xs) {
-    padding: 40px 32px 0;
   }
 }

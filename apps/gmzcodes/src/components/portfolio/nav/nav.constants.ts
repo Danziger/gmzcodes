@@ -12,11 +12,6 @@ export const navItems = [
     label: 'Blog',
   },
   {
-    id: 'stack',
-    href: '/stack',
-    label: 'Stack',
-  },
-  {
     id: 'cv',
     href: '/dani-gamez-franco-cv-2026.12.28.pdf',
     label: 'CV',
