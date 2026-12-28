@@ -2,19 +2,20 @@ import Link from 'next/link';
 
 import essayStyles from './stack.module.scss';
 
+import { PageHeader } from '@/components/common/page-header/page-header.component';
 import styles from '@/styles/site-page.module.scss';
 
 export function StackPage() {
   return (
     <main className={styles.main}>
+      <PageHeader
+        variant="page"
+        title="How I pick a stack"
+        description="Most products I ship start from the same place: TypeScript end to end, a React UI, and a backend I can still reason about on a Friday afternoon. That is a default, not a religion. The useful part is knowing when to keep it, when to simplify it, and when to leave it."
+        bottomSeparator
+        bottomMargin
+      />
       <article className={essayStyles.essay}>
-        <h1>How I pick a stack</h1>
-        <p>
-          Most products I ship start from the same place: TypeScript end to end, a React UI, and a
-          backend I can still reason about on a Friday afternoon. That is a default, not a religion.
-          The useful part is knowing when to keep it, when to simplify it, and when to leave it.
-        </p>
-
         <h2>TypeScript across the product</h2>
         <p>
           I default to JS/TS because one language across UI, API, and shared contracts removes a tax
@@ -78,8 +79,8 @@ export function StackPage() {
           The habit should not: pick the stack that lets the product ship, then spend complexity
           where failure is expensive.
         </p>
+        <p className={styles.nav}><Link href="/">← Home</Link></p>
       </article>
-      <p className={styles.nav}><Link href="/">← Home</Link></p>
     </main>
   );
 }

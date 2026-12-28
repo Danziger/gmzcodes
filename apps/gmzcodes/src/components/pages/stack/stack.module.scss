@@ -1,5 +1,14 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+
 .essay {
   max-width: 40em;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+
+  @include media-queries.above(xs) {
+    padding: 0 32px;
+  }
 }
 
 .essay h2 {

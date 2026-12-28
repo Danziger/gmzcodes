@@ -1,0 +1,84 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.root {
+  position: relative;
+  margin: 0;
+  color: #00f;
+}
+
+.heading {
+  margin: 0;
+}
+
+.title {
+  display: block;
+  font-family: var(--font-cardo), serif;
+  line-height: 1;
+}
+
+.hero .title {
+  font-size: 32px;
+
+  @include media-queries.above(xs) {
+    font-size: 64px;
+  }
+}
+
+.page {
+  width: 100%;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 32px 16px;
+  box-sizing: border-box;
+}
+
+.page .title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+
+  @include media-queries.above(xs) {
+    font-size: 40px;
+  }
+}
+
+.subtitle {
+  display: block;
+  padding-top: 16px;
+  font-family: var(--font-josefin), sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.page .subtitle {
+  font-size: 16px;
+}
+
+.description {
+  margin: 0;
+  padding-top: 16px;
+  max-width: 38em;
+  font-family: var(--font-josefin), sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.bottomSeparator {
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: rgb(223, 223, 223);
+    pointer-events: none;
+  }
+}
+
+.bottomMargin {
+  margin-bottom: 16px;
+}

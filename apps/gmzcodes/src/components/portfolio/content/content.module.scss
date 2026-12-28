@@ -1,5 +1,3 @@
-@use '@gmzcodes/styling/mixins/media-queries';
-
 .root {
   position: relative;
   padding: 48px 0 32px;
@@ -8,32 +6,8 @@
   line-height: 1.25;
 }
 
-.title {
-  margin: 0;
-}
-
-.name {
-  display: block;
-  font-family: var(--font-cardo), serif;
-  line-height: 1;
-  font-size: 32px;
-
-  @include media-queries.above(xs) {
-    font-size: 64px;
-  }
-}
-
-.role,
-.p,
 .links {
   margin: 0;
   padding-top: 16px;
-}
-
-.p {
-  max-width: 38em;
-}
-
-.links {
   color: #000;
 }

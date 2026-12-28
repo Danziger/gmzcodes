@@ -32,6 +32,14 @@
   }
 }
 
+.site {
+  position: relative;
+  width: 100%;
+  padding: 64px 0 0;
+  box-sizing: border-box;
+  z-index: 10;
+}
+
 .screen {
   display: flex;
   flex-direction: column;

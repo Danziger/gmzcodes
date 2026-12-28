@@ -10,7 +10,7 @@ export { metadata, viewport };
 export default function SiteLayout({ children }: SiteLayoutProps) {
   return (
     <Document>
-      <div className={appStyles.container}>
+      <div className={appStyles.site}>
         <Nav />
         {children}
       </div>

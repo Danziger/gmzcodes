@@ -1,22 +1,21 @@
 import Link from 'next/link';
 
+import { PageHeader } from '@/components/common/page-header/page-header.component';
 import styles from '@/styles/site-page.module.scss';
 
 export function BlogHelloPage() {
   return (
     <main className={styles.main}>
-      <article>
-        <header>
-          <h1>Hello</h1>
-          <time dateTime="2026-07-05">7/5/2026</time>
-        </header>
+      <PageHeader variant="page" title="Hello" bottomSeparator bottomMargin />
+      <article className={styles.body}>
+        <time dateTime="2026-07-05">7/5/2026</time>
         <p>Welcome to the GMZcodes monorepo blog. This is the first post — more soon.</p>
+        <p className={styles.nav}>
+          <Link href="/blog">← Blog</Link>
+          {' · '}
+          <Link href="/">Home</Link>
+        </p>
       </article>
-      <p className={styles.nav}>
-        <Link href="/blog">← Blog</Link>
-        {' · '}
-        <Link href="/">Home</Link>
-      </p>
     </main>
   );
 }
