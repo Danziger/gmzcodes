@@ -2,11 +2,13 @@ import type { RefObject } from 'react';
 
 import type { JsPaint } from './js-paint';
 
+import type { HttpsUrlString } from '@/components/common/link/link.types';
+
 export interface ArtistCredit {
   name: string;
   surname: string;
-  websiteURL: `https://${ string }`;
-  instagramURL?: `https://${ string }`;
+  websiteURL: HttpsUrlString;
+  instagramURL?: HttpsUrlString;
 }
 
 export interface PaintCursor {

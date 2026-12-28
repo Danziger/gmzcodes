@@ -1,29 +1,29 @@
 import type { Metadata, Viewport } from 'next';
 
-const title = 'GMZcodes - Dani Gámez Franco';
-const description = 'Dani Gámez Franco - Staff Web3 Software Engineer / Architect - '
-  + 'Summa Cum Laude Computer Science Engineer - Top 1.5% at StackOverflow - '
-  + 'JS, TS, React, Next.js, Node.js, tRPC, Clean Software Architecture';
+import { profile, profileDescription } from '@/data/profile.constants';
+
+const title = `GMZcodes - ${ profile.name }`;
+const description = profileDescription;
 
 export const person = {
   '@context': 'http://schema.org',
   '@type': 'Person',
-  name: 'Dani Gámez Franco',
-  url: 'https://gmzcodes.com',
-  jobTitle: 'Staff Web3 Software Engineer / Architect',
+  name: profile.name,
+  url: profile.siteUrl,
+  jobTitle: profile.headline,
   alumniOf: 'Autonomous University of Barcelona',
   gender: 'male',
   image: 'https://s.gravatar.com/avatar/ff1de7f1a325c8005379a310949f7f23?s=512',
   sameAs: [
-    'https://www.linkedin.com/in/danigamezfranco',
-    'https://stackoverflow.com/users/3723993/danziger',
-    'https://github.com/danziger',
-    'https://twitter.com/gmzcodes',
+    profile.urls.linkedIn,
+    profile.urls.stackOverflow,
+    profile.urls.gitHub,
+    profile.urls.twitter,
   ],
 };
 
 const ogImage = {
-  url: 'https://gmzcodes.com/og.png',
+  url: `${ profile.siteUrl }/og.png`,
   width: 1200,
   height: 630,
   alt: title,
@@ -43,10 +43,10 @@ export function routeMetadata(pathname: `/${ string }`, pageTitle?: string): Met
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://gmzcodes.com'),
+  metadataBase: new URL(profile.siteUrl),
   title,
   description,
-  authors: [{ name: 'Dani Gámez Franco', url: 'https://gmzcodes.com' }],
+  authors: [{ name: profile.name, url: profile.siteUrl }],
   manifest: '/manifest.json',
   openGraph: {
     type: 'website',

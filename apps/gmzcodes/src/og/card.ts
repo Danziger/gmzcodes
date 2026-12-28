@@ -5,6 +5,8 @@ import { createElement as h, type ReactNode } from 'react';
 import satori from 'satori';
 import sharp from 'sharp';
 
+import { profile } from '../data/profile.constants.ts';
+
 const WIDTH = 1200;
 const HEIGHT = 630;
 
@@ -16,7 +18,7 @@ const logoPath = join(process.cwd(), 'public/logo/gmzcodes-t-e-64.png');
 const font = (name: string) => readFileSync(join(fontsDir, name));
 
 const COLORS = ['#ffffff', '#ffff00', '#ff00ff', '#0000ff', '#000000'] as const;
-const LINKS = ['LinkedIn', 'Stack Overflow', 'GitHub', 'NPM', 'CV'] as const;
+const LINKS = ['GitHub', 'LinkedIn', 'CV'] as const;
 
 function card(): ReactNode {
   const logo = `data:image/png;base64,${ readFileSync(logoPath).toString('base64') }`;
@@ -60,7 +62,7 @@ function card(): ReactNode {
         lineHeight: 1,
         color: '#0000ff',
       },
-    }, 'Dani Gámez Franco'),
+    }, profile.name),
     h('div', {
       style: {
         display: 'flex',
@@ -69,11 +71,10 @@ function card(): ReactNode {
         lineHeight: 1.3,
         maxWidth: 980,
       },
-    }, 'Staff Web3 Software Engineer / Architect, Summa Cum Laude Computer Science Engineer, '
-      + 'Top 1.5% at StackOverflow'),
+    }, profile.headline),
     h('div', {
-      style: { display: 'flex', marginTop: 14, fontSize: 26, lineHeight: 1.3 },
-    }, 'JS, TS, React, Next.js, Node.js, tRPC, Clean Software Architecture'),
+      style: { display: 'flex', marginTop: 14, fontSize: 26, lineHeight: 1.3, maxWidth: 980 },
+    }, profile.bio),
     h(
       'div',
       { style: { display: 'flex', marginTop: 18, fontSize: 26 } },

@@ -329,7 +329,7 @@ export function Nav({
             <li className={styles.li} role="none">
               <label className={styles.action} id="upload" data-nav-action="" tabIndex={open ? 0 : -1}>
                 <span className={styles.actionTitle}>Upload Image</span>
-                <span className={styles.actionDescription}>Continue you work where you left off.</span>
+                <span className={styles.actionDescription}>Continue your work where you left off.</span>
                 <input
                   type="file"
                   className={styles.fileInput}

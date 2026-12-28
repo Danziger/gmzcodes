@@ -1,6 +1,6 @@
 import type { HttpsStringOrInternalPath } from '@/components/common/link/link.types';
 
-export type NavCurrent = 'home' | 'libs' | 'blog' | 'cv';
+export type NavCurrent = 'home' | 'libs' | 'blog' | 'stack' | 'cv';
 
 export type NavItemId = Exclude<NavCurrent, 'home'>;
 

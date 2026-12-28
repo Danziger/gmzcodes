@@ -14,6 +14,7 @@ export function currentNav(pathname: string): NavCurrent | null {
   if (path === '/' || path === '') return 'home';
   if (path === '/libs' || path.startsWith('/libs/')) return 'libs';
   if (path === '/blog' || path.startsWith('/blog/')) return 'blog';
+  if (path === '/stack' || path.startsWith('/stack/')) return 'stack';
 
   return null;
 }

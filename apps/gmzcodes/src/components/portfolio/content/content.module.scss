@@ -2,8 +2,7 @@
 
 .root {
   position: relative;
-  padding: 48px 0;
-  margin: 0 0 auto;
+  padding: 48px 0 32px;
   font-family: var(--font-josefin), sans-serif;
   font-size: 18px;
   line-height: 1.25;
@@ -29,6 +28,10 @@
 .links {
   margin: 0;
   padding-top: 16px;
+}
+
+.p {
+  max-width: 38em;
 }
 
 .links {

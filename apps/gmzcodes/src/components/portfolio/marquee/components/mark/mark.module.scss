@@ -1,0 +1,40 @@
+@use '@gmzcodes/styling/mixins/hover';
+
+.mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  color: inherit;
+}
+
+.caption {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 1;
+  color: rgb(0, 0, 255, .7);
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.mark:focus-visible .caption,
+:global(.focusActive) .mark:focus .caption {
+  opacity: 1;
+}
+
+:global(.focusActive) .mark:focus {
+  outline: 1px dotted #000;
+  outline-offset: 4px;
+}
+
+@include hover.hover {
+  .mark:hover .caption {
+    opacity: 1;
+  }
+}

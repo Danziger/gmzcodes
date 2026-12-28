@@ -1,0 +1,37 @@
+.root {
+  padding: 0;
+}
+
+.details {
+  color: rgb(0, 0, 255, .55);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+}
+
+.summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+:global(.focusActive) .summary:focus {
+  outline: 1px dotted #000;
+  outline-offset: 4px;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item + .item {
+  margin-top: 8px;
+}
+
+.detail {
+  color: rgb(0, 0, 255, .7);
+}

@@ -16,7 +16,7 @@ const sharedRules = {
   quotes: ['error', 'single', { allowTemplateLiterals: true }],
   'padded-blocks': ['error', { classes: 'always' }],
   'template-curly-spacing': ['error', 'always'],
-  'max-len': ['error', { code: 120, ignoreTemplateLiterals: true }],
+  'max-len': ['error', { code: 120, ignoreStrings: true, ignoreTemplateLiterals: true }],
   'lines-between-class-members': ['error', 'always', { exceptAfterSingleLine: true }],
   'prefer-destructuring': ['error', { array: false }],
   'no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],

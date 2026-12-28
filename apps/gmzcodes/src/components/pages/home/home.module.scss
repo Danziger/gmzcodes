@@ -1,17 +1,25 @@
-.placeholders {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 32px 0 48px;
+@use '@gmzcodes/styling/mixins/media-queries';
+
+:global(html) {
+  scroll-behavior: smooth;
 }
 
-.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 20vh;
-  border: 2px dashed rgb(0, 0, 255, .35);
-  background: rgb(0, 0, 255, .04);
-  color: #00f;
-  font-size: 18px;
+@media (prefers-reduced-motion: reduce) {
+  :global(html) {
+    scroll-behavior: auto;
+  }
+}
+
+.sections {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 16px 0;
+  box-sizing: border-box;
+
+  @include media-queries.above(xs) {
+    padding: 40px 32px 0;
+  }
 }

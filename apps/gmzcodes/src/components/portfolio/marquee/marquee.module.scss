@@ -1,0 +1,64 @@
+@use '@gmzcodes/styling/mixins/hover';
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.root {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  margin-top: auto;
+  padding: 28px 0 20px;
+  overflow: hidden;
+  border-top: 1px solid rgb(0, 0, 255, .2);
+  color: #00f;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: scroll 48s linear infinite;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin: 0;
+  padding: 0 20px;
+  list-style: none;
+
+  @include media-queries.above(xs) {
+    gap: 56px;
+    padding: 0 28px;
+  }
+}
+
+.item {
+  flex: 0 0 auto;
+}
+
+@include hover.hover {
+  .root:hover .track,
+  .root:focus-within .track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    overflow-x: auto;
+  }
+
+  .track {
+    animation: none;
+  }
+
+  .listClone {
+    display: none;
+  }
+}

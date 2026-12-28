@@ -16,7 +16,7 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node --experimental-strip-types scripts/render-og.ts && next build",
+        "command": "node --experimental-strip-types scripts/render-og.ts && node --experimental-strip-types scripts/render-llms.ts && next build",
         "cwd": "apps/gmzcodes"
       },
       "inputs": [
