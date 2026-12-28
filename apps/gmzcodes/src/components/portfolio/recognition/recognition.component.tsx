@@ -11,7 +11,7 @@ export function Recognition() {
         <ul className={styles.list}>
           {recognitionItems.map((item) => (
             <li key={item.id} className={styles.item}>
-              {item.href ? <CyberLink href={item.href}>{item.label}</CyberLink> : item.label}
+              {'href' in item ? <CyberLink href={item.href}>{item.label}</CyberLink> : item.label}
               <span className={styles.detail}>
                 {' · '}
                 {item.detail}

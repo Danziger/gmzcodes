@@ -1,0 +1,29 @@
+.root {
+  --simple-formatted-text-gap: 16px;
+
+  p,
+  ul,
+  ol,
+  li {
+    margin: 0;
+  }
+
+  p + p,
+  ul + ul,
+  ol + ol,
+  p + ul,
+  p + ol,
+  ul + p,
+  ol + p,
+  li + li {
+    margin-top: var(--simple-formatted-text-gap);
+  }
+}
+
+.tight {
+  --simple-formatted-text-gap: 8px;
+}
+
+.wide {
+  --simple-formatted-text-gap: 16px;
+}

@@ -1,8 +1,12 @@
+import { ChunkLoadRecovery, PlausibleScript } from '@gmzcodes/ui';
 import { Cardo, Josefin_Sans } from 'next/font/google';
-import Script from 'next/script';
 import type { ReactNode } from 'react';
 
-import { person } from './document.constants';
+import {
+  CHUNK_LOAD_RECOVERY_STORAGE_KEY,
+  person,
+  PLAUSIBLE_SCRIPT_ID,
+} from './document.constants';
 
 import { SiteEffects } from '@/components/site-effects/site-effects.component';
 
@@ -32,11 +36,12 @@ export function Document({ children, bodyClassName, bodyScript }: DocumentProps)
   return (
     <html lang="en" className={`${ josefin.variable } ${ cardo.variable }`} suppressHydrationWarning>
       <body className={bodyClassName} suppressHydrationWarning>
+        <ChunkLoadRecovery storageKey={CHUNK_LOAD_RECOVERY_STORAGE_KEY} />
         {bodyScript ? <script dangerouslySetInnerHTML={{ __html: bodyScript }} /> : null}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
         {children}
         <SiteEffects />
-        <Script strategy="afterInteractive" data-domain="gmzcodes.com" src="https://plausible.io/js/plausible.js" />
+        <PlausibleScript scriptId={PLAUSIBLE_SCRIPT_ID} />
       </body>
     </html>
   );

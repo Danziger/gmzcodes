@@ -5,6 +5,12 @@ import { profile, profileDescription } from '@/data/profile.constants';
 const title = `GMZcodes - ${ profile.name }`;
 const description = profileDescription;
 
+/** Filename stem from Plausible Site settings → Tracking → Site installation. */
+export const PLAUSIBLE_SCRIPT_ID = 'pa-pB84e2CLYfmIdwAu09qzB';
+
+/** `sessionStorage` key that blocks a second chunk-load reload within 15 seconds. */
+export const CHUNK_LOAD_RECOVERY_STORAGE_KEY = 'gmzcodes.chunk-reload';
+
 export const person = {
   '@context': 'http://schema.org',
   '@type': 'Person',

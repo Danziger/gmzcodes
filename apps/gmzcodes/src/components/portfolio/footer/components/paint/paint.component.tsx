@@ -9,7 +9,7 @@ import type { PaintHandle } from './paint.types';
 import { HAS_CURSOR } from '@/lib/browser.constants';
 import { drawUploadedImage } from '@/lib/upload-image';
 import { Link } from '@/components/common/link/link.component';
-import { Cursor, type CursorHandle } from '@/components/portfolio/cursor/cursor.component';
+import { Cursor, type CursorHandle, type CursorMode } from '@/components/portfolio/cursor/cursor.component';
 import { DropZone, type DropZoneHandle } from '@/components/portfolio/drop-zone/drop-zone.component';
 import type { JsPaint } from '@/components/portfolio/js-paint/js-paint';
 import { JsPaintCanvas } from '@/components/portfolio/js-paint/js-paint.component';
@@ -55,7 +55,7 @@ export const Paint = forwardRef<PaintHandle>(function Paint(_, ref) {
     paintRef.current = paint;
   }, []);
 
-  const pause = (mode: 'interact' | 'hidden') => {
+  const pause = (mode: CursorMode) => {
     paintRef.current?.disable();
     cursorRef.current?.setMode(mode);
   };

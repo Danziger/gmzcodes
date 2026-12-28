@@ -7,6 +7,7 @@
     "@gmzcodes/corre": "workspace:*",
     "@gmzcodes/eslint-config": "workspace:*",
     "@gmzcodes/styling": "workspace:*",
+    "@gmzcodes/ui": "workspace:*",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "meta-png": "1.0.6",

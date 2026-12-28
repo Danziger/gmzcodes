@@ -59,6 +59,9 @@ importers:
       '@gmzcodes/styling':
         specifier: workspace:*
         version: link:../../libs/styling
+      '@gmzcodes/ui':
+        specifier: workspace:*
+        version: link:../../libs/ui
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -171,6 +174,28 @@ importers:
       sass:
         specifier: '>=1.0.0'
         version: 1.108.2
+
+  libs/ui:
+    dependencies:
+      sass:
+        specifier: '>=1.0.0'
+        version: 1.108.2
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
+      class-variance-authority:
+        specifier: 0.7.1
+        version: 0.7.1
+      clsx:
+        specifier: 2.1.1
+        version: 2.1.1
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(sass@1.108.2)(yaml@2.9.0))
 
 packages:
 

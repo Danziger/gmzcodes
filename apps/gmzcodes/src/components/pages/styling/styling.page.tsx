@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+import { Link } from '@/components/common/link/link.component';
 import { PageHeader } from '@/components/common/page-header/page-header.component';
 import { StylingDocs } from '@/components/libs/styling/styling.component';
 import styles from '@/styles/site-page.module.scss';

@@ -6,7 +6,7 @@
   z-index: 10;
   width: 100%;
   margin-top: auto;
-  padding: 28px 0 20px;
+  padding: 28px 0 24px;
   overflow: hidden;
   border-top: 1px solid rgb(0, 0, 255, .2);
   color: #00f;
@@ -20,7 +20,7 @@
 
 .list {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 40px;
   margin: 0;
   padding: 0 20px;
@@ -30,10 +30,6 @@
     gap: 56px;
     padding: 0 28px;
   }
-}
-
-.item {
-  flex: 0 0 auto;
 }
 
 @include hover.hover {

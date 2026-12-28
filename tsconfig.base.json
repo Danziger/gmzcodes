@@ -16,19 +16,21 @@
     ],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "baseUrl": ".",
     "paths": {
       "@gmzcodes/corre": [
-        "libs/corre/src/index.ts"
+        "./libs/corre/src/index.ts"
+      ],
+      "@gmzcodes/ui": [
+        "./libs/ui/src/index.ts"
       ],
       "@gmzcodes/eslint-config": [
-        "libs/eslint-config/src/index.mjs"
+        "./libs/eslint-config/src/index.mjs"
       ],
       "@gmzcodes/eslint-config/*": [
-        "libs/eslint-config/src/*"
+        "./libs/eslint-config/src/*"
       ],
       "@gmzcodes/styling/focus-active": [
-        "libs/styling/src/focus-active.js"
+        "./libs/styling/src/focus-active.js"
       ]
     },
     "strict": true,

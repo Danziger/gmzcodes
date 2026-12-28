@@ -11,6 +11,7 @@ const COMMIT_HASH = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  transpilePackages: ['@gmzcodes/ui'],
   output: 'export',
   trailingSlash: true,
   images: { unoptimized: true },

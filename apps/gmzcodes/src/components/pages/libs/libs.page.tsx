@@ -1,7 +1,6 @@
-import Link from 'next/link';
-
 import { libs } from './libs.constants';
 
+import { Link } from '@/components/common/link/link.component';
 import { PageHeader } from '@/components/common/page-header/page-header.component';
 import libsIndex from '@/styles/libs-index.module.scss';
 import styles from '@/styles/site-page.module.scss';

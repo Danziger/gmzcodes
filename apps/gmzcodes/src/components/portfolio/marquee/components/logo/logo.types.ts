@@ -1,4 +1,4 @@
-import type { MarqueeLogoId } from '../../../marquee.types';
+import type { MarqueeLogoId } from '../../marquee.types';
 
 export interface LogoMark {
   src: string;

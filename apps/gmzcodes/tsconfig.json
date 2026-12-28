@@ -4,6 +4,7 @@
     "ignoreDeprecations": "6.0",
     "jsx": "preserve",
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "allowJs": true,
     "incremental": true,
     "isolatedModules": true,
@@ -12,6 +13,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@gmzcodes/corre": ["../../libs/corre/src/index.ts"],
+      "@gmzcodes/ui": ["../../libs/ui/src/index.ts"],
       "@gmzcodes/styling/focus-active": ["../../libs/styling/src/focus-active.js"]
     }
   },

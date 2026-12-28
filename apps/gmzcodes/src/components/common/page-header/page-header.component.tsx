@@ -1,3 +1,4 @@
+import { SimpleFormattedText } from '@gmzcodes/ui';
 import { cva } from 'class-variance-authority';
 import { clsx } from 'clsx';
 
@@ -37,7 +38,11 @@ export function PageHeader({
         <strong className={styles.title}>{title}</strong>
         {subtitle ? <span className={styles.subtitle}>{subtitle}</span> : null}
       </Heading>
-      {description ? <p className={styles.description}>{description}</p> : null}
+      {description ? (
+        <SimpleFormattedText className={styles.description}>
+          {typeof description === 'string' ? <p>{description}</p> : description}
+        </SimpleFormattedText>
+      ) : null}
     </header>
   );
 }

@@ -1,6 +1,5 @@
-import type { MarqueeItem } from '../../marquee.types';
+import type { GenericListItemProps } from '@gmzcodes/ui';
 
-export interface MarkProps {
-  item: MarqueeItem;
-  clone?: boolean;
-}
+import type { MarqueeItem, MarqueeItemAdditionalProps } from '../../marquee.types';
+
+export type MarkProps = GenericListItemProps<MarqueeItem, MarqueeItemAdditionalProps>;

@@ -10,8 +10,14 @@ import { Content } from '@/components/portfolio/content/content.component';
 import { Footer } from '@/components/portfolio/footer/footer.component';
 import type { FooterHandle } from '@/components/portfolio/footer/footer.types';
 import { Marquee } from '@/components/portfolio/marquee/marquee.component';
+import { marqueeItems } from '@/components/portfolio/marquee/marquee.constants';
+import type { MarqueeItem } from '@/components/portfolio/marquee/marquee.types';
 import { Nav } from '@/components/portfolio/nav/nav.component';
 import { StackTeaser } from '@/components/portfolio/stack-teaser/stack-teaser.component';
+
+function marqueeItemKey(item: MarqueeItem) {
+  return item.id;
+}
 
 export function HomePage() {
   const footerRef = useRef<FooterHandle>(null);
@@ -40,7 +46,12 @@ export function HomePage() {
             />
             <Content />
           </div>
-          <Marquee />
+          <Marquee.Root
+            aria-label="Companies and products"
+            data={marqueeItems}
+            itemComponent={Marquee.Mark}
+            itemKey={marqueeItemKey}
+          />
         </div>
         <div className={styles.sections}>
           <StackTeaser />
