@@ -6,7 +6,7 @@
   --elementPaddingX: 16px;
   --elementPaddingY: 16px;
   --notch-border: 2px;
-  --notch-border-color: rgb(223, 223, 223);
+  --notch-border-color: var(--c-nav-border);
   --notch-depth: 7px;
   --notch-fill: #fff;
   --motion: 180ms cubic-bezier(0.2, 0, 0, 1);

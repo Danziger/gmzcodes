@@ -5,7 +5,7 @@ export const NAV_NOTCH_SPAN = 32;
 export const NAV_NOTCH_EDGE_HANDLE = 15;
 export const NAV_NOTCH_TIP_HANDLE = 7;
 export const NAV_NOTCH_BORDER = 2;
-export const NAV_NOTCH_BORDER_COLOR = 'rgb(223, 223, 223)';
+export const NAV_NOTCH_BORDER_COLOR = 'var(--c-nav-border)';
 export const NAV_NOTCH_VIEWBOX_WIDTH = 36;
 
 export function currentNav(pathname: string): NavCurrent | null {

@@ -3,7 +3,7 @@
 }
 
 .details {
-  color: rgb(0, 0, 255, .55);
+  color: color-mix(in srgb, var(--c-primary) 55%, transparent);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 13px;
 }
@@ -33,5 +33,5 @@
 }
 
 .detail {
-  color: rgb(0, 0, 255, .7);
+  color: color-mix(in srgb, var(--c-primary) 70%, transparent);
 }

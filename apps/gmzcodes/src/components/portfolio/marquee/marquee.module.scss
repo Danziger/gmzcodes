@@ -8,8 +8,8 @@
   margin-top: auto;
   padding: 28px 0 24px;
   overflow: hidden;
-  border-top: 1px solid rgb(0, 0, 255, .2);
-  color: #00f;
+  border-top: 1px solid color-mix(in srgb, var(--c-primary) 20%, transparent);
+  color: var(--c-primary);
 }
 
 .track {

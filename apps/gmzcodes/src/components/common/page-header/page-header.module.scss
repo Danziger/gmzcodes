@@ -3,7 +3,7 @@
 .root {
   position: relative;
   margin: 0;
-  color: #00f;
+  color: var(--c-primary);
 }
 
 .heading {
@@ -74,7 +74,7 @@
     bottom: 0;
     left: 0;
     height: 2px;
-    background: rgb(223, 223, 223);
+    background: var(--c-nav-border);
     pointer-events: none;
   }
 }

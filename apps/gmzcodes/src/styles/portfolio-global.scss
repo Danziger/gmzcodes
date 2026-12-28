@@ -1,6 +1,12 @@
 @use '@gmzcodes/styling/reset';
 @use '@gmzcodes/styling/utilities';
 
+:root {
+  --c-primary: #00f;
+  --c-secondary: #f0f;
+  --c-nav-border: rgb(223, 223, 223);
+}
+
 html,
 body {
   background: #fff;

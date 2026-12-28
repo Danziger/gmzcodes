@@ -4,7 +4,7 @@
   position: relative;
   z-index: 10;
   margin-top: 24px;
-  color: #00f;
+  color: var(--c-primary);
   font-family: var(--font-josefin), sans-serif;
 }
 
@@ -53,5 +53,5 @@
 }
 
 .placeholder {
-  color: #00f;
+  color: var(--c-primary);
 }

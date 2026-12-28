@@ -15,7 +15,7 @@
 .underline {
   position: relative;
   pointer-events: none;
-  box-shadow: inset 0 -2px #f0f;
+  box-shadow: inset 0 -2px var(--c-secondary);
   display: inline-block;
   line-height: 19px;
 }
@@ -37,14 +37,14 @@
   bottom: 5px;
   left: var(--x-1);
   width: var(--w-1);
-  background: #f0f;
+  background: var(--c-secondary);
 }
 
 .underline::after {
   bottom: 0;
   left: 0;
   width: 100%;
-  background: #f0f;
+  background: var(--c-secondary);
 }
 
 @include hover.hover {
@@ -60,7 +60,7 @@
 }
 
 :global(.focusActive) .root:focus > .underline {
-  box-shadow: inset 0 -8px #f0f;
+  box-shadow: inset 0 -8px var(--c-secondary);
 }
 
 .linkEffect {
@@ -93,12 +93,12 @@
   top: 2px;
   left: var(--x-2);
   width: var(--w-2);
-  background: #f0f;
+  background: var(--c-secondary);
 }
 
 .linkEffect::after {
   top: 7px;
   left: var(--x-3);
   width: var(--w-3);
-  background: #f0f;
+  background: var(--c-secondary);
 }
