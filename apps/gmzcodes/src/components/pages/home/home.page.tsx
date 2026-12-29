@@ -1,7 +1,5 @@
 'use client';
 
-import './home.module.scss';
-
 import appStyles from '@/components/portfolio/app/app.module.scss';
 import { Content } from '@/components/portfolio/content/content.component';
 import { Marquee } from '@/components/portfolio/marquee/marquee.component';
