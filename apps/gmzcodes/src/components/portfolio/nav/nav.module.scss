@@ -61,6 +61,18 @@
   @include media-queries.above(md) {
     --elementPadding: 32px;
   }
+
+  :global(body[data-paint-session]) & {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-100%);
+    filter: blur(8px);
+  }
+
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+    transform 180ms cubic-bezier(0.2, 0, 0, 1),
+    filter 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .menuOpen {
@@ -206,6 +218,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+
   .root::before {
     transition: none;
   }

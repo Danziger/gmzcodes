@@ -1,9 +1,10 @@
 'use client';
 
-import './home.module.scss';
+import { useRef } from 'react';
 
-import appStyles from '@/components/portfolio/app/app.module.scss';
-import { Content } from '@/components/portfolio/content/content.component';
+import { Hero } from './components/hero/hero.component';
+import styles from './home.module.scss';
+
 import { Marquee } from '@/components/portfolio/marquee/marquee.component';
 import { marqueeItems } from '@/components/portfolio/marquee/marquee.constants';
 import type { MarqueeItem } from '@/components/portfolio/marquee/marquee.types';
@@ -13,13 +14,12 @@ function marqueeItemKey(item: MarqueeItem) {
 }
 
 export function HomePage() {
+  const restRef = useRef<HTMLDivElement>(null);
+
   return (
     <main>
-      <div className={appStyles.screen}>
-        <div className={appStyles.container}>
-          <Content />
-        </div>
-
+      <Hero restRef={restRef} />
+      <div ref={restRef} className={styles.rest}>
         <Marquee.Root
           aria-label="Companies and products"
           data={marqueeItems}

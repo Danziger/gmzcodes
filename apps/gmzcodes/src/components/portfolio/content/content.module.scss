@@ -4,6 +4,11 @@
   font-family: var(--fontJosefin), sans-serif;
   font-size: 18px;
   line-height: 1.25;
+  pointer-events: none;
+
+  a {
+    pointer-events: auto;
+  }
 }
 
 .links {
