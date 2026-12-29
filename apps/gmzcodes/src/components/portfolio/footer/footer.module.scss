@@ -4,8 +4,15 @@
   position: relative;
   z-index: 10;
   margin-top: 24px;
-  color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-text-on-primary);
   font-family: var(--font-josefin), sans-serif;
+  padding: 64px;
+}
+
+.wrapper {
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .meta {
@@ -39,5 +46,5 @@
 }
 
 .placeholder {
-  color: var(--c-primary);
+  // color: var(--c-text-on-primary);
 }

@@ -8,6 +8,11 @@ import styles from './notch.module.scss';
 import type { NotchProps } from './notch.types';
 import { notchCurve, notchPath } from './notch.utils';
 
+/**
+ * Shared notch indicator. `notch` comes from `useNotch`.
+ * `data-instant` turns off every transition. `data-tracking` turns off only
+ * the horizontal snap, so a raise can still animate while the target moves.
+ */
 export function Notch({
   notch,
   border = NOTCH_BORDER,
@@ -21,6 +26,7 @@ export function Notch({
       className={styles.notch}
       data-indicator="active"
       data-instant={notch.instant ? 'true' : 'false'}
+      data-tracking={notch.tracking ? 'true' : 'false'}
       data-raised={notch.raised ? 'true' : 'false'}
       data-lean={notch.lean > 0 ? 'right' : notch.lean < 0 ? 'left' : 'none'}
       style={{

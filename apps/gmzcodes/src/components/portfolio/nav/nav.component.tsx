@@ -27,15 +27,13 @@ import type {
   NavItemAdditionalProps,
   NavItemId,
   NavItemRefs,
-  NavNotchBox,
 } from './nav.types';
-import { currentNav, notchLean } from './nav.utils';
+import { currentNav, navNotchX } from './nav.utils';
 
 import { Link } from '@/components/common/link/link.component';
 import { Notch } from '@/components/common/notch/notch.component';
 import { NOTCH_VIEWBOX_WIDTH } from '@/components/common/notch/notch.constants';
-import type { NotchState } from '@/components/common/notch/notch.types';
-import { prefersReducedMotion } from '@/components/common/notch/notch.utils';
+import { useNotch } from '@/components/common/notch/notch.hooks';
 import { useOverlayLock } from '@/components/common/overlay/overlay.hooks';
 
 function navItemKey(item: NavItem) {
@@ -65,17 +63,7 @@ export function Nav() {
   const logoRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<NavItemRefs>({});
-  const activeXRef = useRef<NavNotchBox | null>(null);
-  const notchRaisedRef = useRef(false);
-  const lastActiveMove = useRef(0);
-  const activeGen = useRef(0);
-  const [activeNotch, setActiveNotch] = useState<NotchState>({
-    x: 0,
-    width: NOTCH_VIEWBOX_WIDTH,
-    lean: 0,
-    instant: true,
-    raised: false,
-  });
+  const { notch: activeNotch, show, hide } = useNotch();
   const [open, setOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
   const menuOpen = open && collapsed;
@@ -108,96 +96,26 @@ export function Nav() {
 
   useLayoutEffect(() => {
     const nav = navRef.current;
+    // 1. Pick the active target: menu toggle, home logo, or the current link.
     const item = menuOpen ? toggleRef.current
       : current === 'home' ? logoRef.current
         : collapsed ? null
           : current ? itemRefs.current[current] ?? null
             : null;
 
+    // 2. The portal and refs are missing until the client mount.
     if (!mounted || !nav) return undefined;
 
     const measure = () => {
+      // 3. No target, for example a collapsed nav with the menu closed: hide.
       if (!item) {
-        activeXRef.current = null;
-        activeGen.current += 1;
-
-        if (!notchRaisedRef.current) return;
-
-        notchRaisedRef.current = false;
-        setActiveNotch((current) => ({
-          ...current,
-          lean: 0,
-          instant: prefersReducedMotion(),
-          raised: false,
-        }));
+        hide();
 
         return;
       }
 
-      const nextX = item.offsetLeft + (item.offsetWidth - NOTCH_VIEWBOX_WIDTH) / 2;
-      const width = NOTCH_VIEWBOX_WIDTH;
-      const prev = activeXRef.current;
-      const appearing = !notchRaisedRef.current;
-
-      if (!appearing && prev && prev.x === nextX && prev.width === width) return;
-
-      activeXRef.current = { x: nextX, width };
-      const now = performance.now();
-      const rapid = prev != null && lastActiveMove.current !== 0 && now - lastActiveMove.current < 80;
-
-      if (prev != null && prev.x !== nextX) lastActiveMove.current = now;
-
-      const lean = appearing || prev == null || rapid ? 0 : notchLean(prev.x, nextX);
-      const generation = ++activeGen.current;
-      const instant = prefersReducedMotion();
-
-      if (appearing) {
-        if (instant) {
-          notchRaisedRef.current = true;
-          setActiveNotch({
-            x: nextX, width, lean: 0, instant: true, raised: true,
-          });
-
-          return;
-        }
-
-        setActiveNotch({
-          x: nextX, width, lean: 0, instant: true, raised: false,
-        });
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (generation !== activeGen.current) return;
-
-            notchRaisedRef.current = true;
-            setActiveNotch({
-              x: nextX, width, lean: 0, instant: false, raised: true,
-            });
-          });
-        });
-
-        return;
-      }
-
-      if (lean === 0 || prev == null) {
-        setActiveNotch({
-          x: nextX, width, lean: 0, instant: true, raised: true,
-        });
-
-        return;
-      }
-
-      setActiveNotch({
-        x: prev.x, width, lean, instant: true, raised: true,
-      });
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (generation !== activeGen.current) return;
-
-          setActiveNotch({
-            x: nextX, width, lean: 0, instant: false, raised: true,
-          });
-        });
-      });
+      // 4. Centre the notch on the target. useNotch raises, leans, or moves.
+      show(navNotchX(nav, item, NOTCH_VIEWBOX_WIDTH));
     };
 
     measure();
@@ -208,11 +126,10 @@ export function Nav() {
     window.addEventListener('resize', measure);
 
     return () => {
-      activeGen.current += 1;
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [current, collapsed, menuOpen, mounted]);
+  }, [current, collapsed, menuOpen, mounted, hide, show]);
 
   const tree = (
     <nav ref={navRef} className={clsx(styles.root, { [styles.menuOpen]: menuOpen })}>

@@ -28,7 +28,13 @@
   transition: d var(--notch-motion);
 }
 
+// Instant snaps both the slide and the path. Tracking snaps only the slide,
+// so a raise can still animate while the notch follows a moving target.
 .notch[data-instant='true'],
+.notch[data-tracking='true'] {
+  transition: none;
+}
+
 .notch[data-instant='true'] .notchFill,
 .notch[data-instant='true'] .notchStroke {
   transition: none;

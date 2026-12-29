@@ -31,7 +31,7 @@ import {
 
 import { Notch } from '@/components/common/notch/notch.component';
 import { NOTCH_VIEWBOX_WIDTH } from '@/components/common/notch/notch.constants';
-import type { NotchState } from '@/components/common/notch/notch.types';
+import { useNotch } from '@/components/common/notch/notch.hooks';
 import { prefersReducedMotion } from '@/components/common/notch/notch.utils';
 import { useOverlay } from '@/components/common/overlay/overlay.hooks';
 
@@ -53,18 +53,12 @@ export function MarqueeRoot<T>({
   const overlay = useOverlay();
   const rootRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const notchRaisedRef = useRef(false);
-  const notchGen = useRef(0);
+  const activeNodeRef = useRef<HTMLElement | null>(null);
+  const { notch, show, hide, follow } = useNotch();
   const [sizing, setSizing] = useState(false);
   const [shift, setShift] = useState(0);
   const [active, setActive] = useState<MarqueeActive | null>(null);
-  const [notch, setNotch] = useState<NotchState>({
-    x: 0,
-    width: NOTCH_VIEWBOX_WIDTH,
-    lean: 0,
-    instant: true,
-    raised: false,
-  });
+  const activeNode = active?.node ?? null;
 
   const measure = useCallback((node: HTMLElement) => {
     const root = rootRef.current;
@@ -194,133 +188,86 @@ export function MarqueeRoot<T>({
   }, [active?.pinned]);
 
   useLayoutEffect(() => {
-    if (!active) {
-      notchGen.current += 1;
+    activeNodeRef.current = activeNode;
+  }, [activeNode]);
 
-      if (!notchRaisedRef.current) return undefined;
-
-      notchRaisedRef.current = false;
-      setNotch((current) => ({
-        ...current,
-        lean: 0,
-        instant: prefersReducedMotion(),
-        raised: false,
-      }));
+  useLayoutEffect(() => {
+    // 1. Nothing active: lower the notch and stop.
+    if (!activeNode) {
+      hide();
 
       return undefined;
     }
 
     const update = () => {
-      const centerX = measure(active.node);
-      const nextX = centerX - NOTCH_VIEWBOX_WIDTH / 2;
-      const appearing = !notchRaisedRef.current;
-      const generation = ++notchGen.current;
-      const instant = prefersReducedMotion();
+      const centerX = measure(activeNode);
 
+      // 2. Show under the logo. The first call raises. Later calls move.
+      show(centerX - NOTCH_VIEWBOX_WIDTH / 2);
       setActive((current) => {
         if (!current) return current;
 
         return centerX === current.x ? current : { ...current, x: centerX };
       });
-
-      if (appearing) {
-        if (instant) {
-          notchRaisedRef.current = true;
-          setNotch({
-            x: nextX,
-            width: NOTCH_VIEWBOX_WIDTH,
-            lean: 0,
-            instant: true,
-            raised: true,
-          });
-
-          return;
-        }
-
-        setNotch({
-          x: nextX,
-          width: NOTCH_VIEWBOX_WIDTH,
-          lean: 0,
-          instant: true,
-          raised: false,
-        });
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (generation !== notchGen.current) return;
-
-            notchRaisedRef.current = true;
-            setNotch({
-              x: nextX,
-              width: NOTCH_VIEWBOX_WIDTH,
-              lean: 0,
-              instant: false,
-              raised: true,
-            });
-          });
-        });
-
-        return;
-      }
-
-      setNotch((current) => {
-        if (current.x === nextX && current.raised) return current;
-
-        return {
-          x: nextX,
-          width: NOTCH_VIEWBOX_WIDTH,
-          lean: 0,
-          instant: false,
-          raised: true,
-        };
-      });
     };
 
+    // 3. Place once, then keep the notch centred if the viewport resizes.
     update();
     window.addEventListener('resize', update);
 
-    return () => {
-      notchGen.current += 1;
-      window.removeEventListener('resize', update);
-    };
-  }, [active, measure]);
+    return () => window.removeEventListener('resize', update);
+  }, [activeNode, hide, measure, show]);
 
   useLayoutEffect(() => {
-    if (!active) return undefined;
+    if (!activeNode) return undefined;
 
     const viewport = viewportRef.current;
-    const followUntil = performance.now() + (prefersReducedMotion() ? 0 : marqueeRevealMs);
-    let frame = 0;
-
     const track = () => {
-      const centerX = measure(active.node);
-      const nextX = centerX - NOTCH_VIEWBOX_WIDTH / 2;
-
-      setNotch((current) => {
-        if (!current.raised || (current.x === nextX && current.instant)) return current;
-
-        return {
-          x: nextX,
-          width: NOTCH_VIEWBOX_WIDTH,
-          lean: 0,
-          instant: true,
-          raised: true,
-        };
-      });
+      follow(measure(activeNode) - NOTCH_VIEWBOX_WIDTH / 2);
     };
 
-    const follow = () => {
-      track();
-      if (performance.now() < followUntil) frame = requestAnimationFrame(follow);
-    };
-
-    frame = requestAnimationFrame(follow);
+    // Native overflow scroll can move the logo without a shift change.
     viewport?.addEventListener('scroll', track);
 
-    return () => {
-      cancelAnimationFrame(frame);
-      viewport?.removeEventListener('scroll', track);
+    return () => viewport?.removeEventListener('scroll', track);
+  }, [activeNode, follow, measure]);
+
+  useLayoutEffect(() => {
+    const node = activeNodeRef.current;
+
+    if (!node) return undefined;
+
+    // 1. A reveal animates `shift`. Follow only while that slide is running,
+    //    so a hover from one logo to another can still lean and travel.
+    const followUntil = performance.now() + (prefersReducedMotion() ? 0 : marqueeRevealMs);
+    let frame = 0;
+    let lastX = Number.NaN;
+
+    const track = () => {
+      const current = activeNodeRef.current;
+
+      if (!current) return lastX;
+
+      const nextX = measure(current) - NOTCH_VIEWBOX_WIDTH / 2;
+
+      follow(nextX);
+
+      return nextX;
     };
-  }, [active, measure, shift]);
+
+    const tick = () => {
+      const nextX = track();
+      const moving = nextX !== lastX;
+
+      lastX = nextX;
+      // 2. Keep following until the reveal duration ends and the logo stops.
+      if (moving || performance.now() < followUntil) frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(frame);
+  }, [follow, measure, shift]);
 
   return (
     <MarqueeSizerContext.Provider value={sizer}>

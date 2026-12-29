@@ -23,11 +23,6 @@ export interface NavItemAdditionalProps {
   menu?: boolean;
 }
 
-export interface NavNotchBox {
-  x: number;
-  width: number;
-}
-
 export interface NavCollapseState {
   collapsed: boolean;
   measured: boolean;

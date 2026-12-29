@@ -12,16 +12,18 @@ function copyrightYears() {
 export function Footer() {
   return (
     <footer className={styles.root}>
-      <div className={styles.meta}>
-        <p className={styles.copyright}>© {copyrightYears()} {COPYRIGHT_HOLDER}</p>
-        <ul className={styles.legal}>
-          <li>
-            <span className={styles.placeholder}>Legal</span>
-          </li>
-          <li>
-            <span className={styles.placeholder}>Privacy</span>
-          </li>
-        </ul>
+      <div className={styles.wrapper}>
+        <div className={styles.meta}>
+          <p className={styles.copyright}>© {copyrightYears()} {COPYRIGHT_HOLDER}</p>
+          <ul className={styles.legal}>
+            <li>
+              <span className={styles.placeholder}>Legal</span>
+            </li>
+            <li>
+              <span className={styles.placeholder}>Privacy</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </footer>
   );

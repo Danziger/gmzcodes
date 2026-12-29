@@ -3,13 +3,20 @@
 
 :root {
   --c-primary: #00f;
+  --c-text-on-primary: #fff;
+
   --c-secondary: #f0f;
+  --c-text-on-secondary: #fff;
+
   --c-nav-border: rgb(223, 223, 223);
+
   --c-bg: #fff;
+  --c-text-on-bg: #000;
 }
 
 html {
   background: var(--c-bg);
+  color: var(--c-text-on-bg);
 }
 
 html[data-overlay-open] {
