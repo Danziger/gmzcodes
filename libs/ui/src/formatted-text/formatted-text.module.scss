@@ -1,0 +1,19 @@
+.root {
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+  }
+
+  h2 + *,
+  h3 + *,
+  h4 + * {
+    margin-top: 8px;
+  }
+
+  * + h2,
+  * + h3,
+  * + h4 {
+    margin-top: 16px;
+  }
+}

@@ -1,0 +1,21 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.essay {
+  max-width: 40em;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+
+  @include media-queries.above(xs) {
+    padding: 0 32px;
+  }
+}
+
+.essay h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.essay p {
+  margin: 0 0 1rem;
+}

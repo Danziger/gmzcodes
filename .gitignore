@@ -2,3 +2,9 @@
 .vscode/
 node_modules/
 dist/
+out/
+.next/
+.nx/cache
+*.tsbuildinfo
+coverage/
+.nx/

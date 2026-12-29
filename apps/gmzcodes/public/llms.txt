@@ -1,0 +1,23 @@
+# GMZcodes
+
+> Dani Gámez Franco's personal website.
+> Check it out at https://gmzcodes.com!
+
+## Description
+
+Dani Gámez Franco - Staff Software Engineer · Web3, DeFi & Wallet Infra Systems. Software engineer & architect with 10+ years shipping web products. I build secure Web3 and finance products, agentic systems that maintain control and data privacy, and rich interactive interfaces that convert.
+
+## Pages
+
+- Home: https://gmzcodes.com/
+- Blog: https://gmzcodes.com/blog/
+- Libs: https://gmzcodes.com/libs/
+- CV: https://gmzcodes.com/dani-gamez-franco-cv-2026.12.28.pdf
+
+## Author
+
+- **Name:** Dani Gámez Franco
+- **Website:** https://gmzcodes.com
+- **LinkedIn:** https://www.linkedin.com/in/danigamezfranco/
+- **GitHub:** https://github.com/danziger
+- **Stack Overflow:** https://stackoverflow.com/users/3723993/danziger

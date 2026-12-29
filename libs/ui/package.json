@@ -1,0 +1,44 @@
+{
+  "name": "@gmzcodes/ui",
+  "version": "1.0.0",
+  "description": "Shared React UI for GMZcodes apps.",
+  "homepage": "https://gmzcodes.com/libs/ui",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Danziger/gmzcodes.git",
+    "directory": "libs/ui"
+  },
+  "bugs": {
+    "url": "https://github.com/Danziger/gmzcodes/issues"
+  },
+  "author": {
+    "name": "Daniel Gámez Franco",
+    "url": "https://gmzcodes.com"
+  },
+  "license": "UNLICENSED",
+  "private": false,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "react": "^19.0.0",
+    "sass": ">=1.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "react": "19.3.1",
+    "vitest": "5.1.1"
+  }
+}

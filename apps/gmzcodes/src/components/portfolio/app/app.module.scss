@@ -1,0 +1,41 @@
+@use '../../../styles/variables/variables';
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.root {
+  --cRuler: #{variables.$c-base};
+  --cCurrent: #000;
+
+  position: relative;
+  min-height: 100svh;
+  margin: 0 auto;
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 18px;
+  line-height: 1.25;
+  color: var(--cPrimary);
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 64px 16px 0;
+  box-sizing: border-box;
+  z-index: 10;
+
+  @include media-queries.above(xs) {
+    padding: 64px 32px 0;
+  }
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 100svh;
+  width: 100%;
+}

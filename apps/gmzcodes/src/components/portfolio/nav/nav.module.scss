@@ -1,0 +1,217 @@
+@use '../../../styles/animations/shake';
+@use '@gmzcodes/styling/mixins/hover';
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.root {
+  --elementPaddingX: 16px;
+  --elementPaddingY: 16px;
+  --notchBorder: 2px;
+  --notchBorderColor: var(--cNavBorder);
+  --notchDepth: 7px;
+  --notchFill: var(--cBg);
+  --motion: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --notchMotion: var(--motion);
+
+  position: fixed;
+  width: 100%;
+  max-width: 800px;
+  top: 0;
+  z-index: 999;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  font-family: var(--fontJosefin), sans-serif;
+  color: #000;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  // margin: 0 -16px;
+  // width: auto;
+  overflow: visible;
+  right: 0;
+  left: 0;
+  margin: 0 auto;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--cBg) 75%, transparent);
+    backdrop-filter: blur(16px);
+    pointer-events: none;
+    transition:
+      background-color var(--motion),
+      backdrop-filter var(--motion);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: var(--notchBorder);
+    background: var(--notchBorderColor);
+    pointer-events: none;
+  }
+
+  @include media-queries.above(md) {
+    --elementPadding: 32px;
+  }
+}
+
+.menuOpen {
+  &::before {
+    background: var(--cBg);
+    backdrop-filter: blur(0);
+  }
+}
+
+.list {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  li {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition:
+      opacity var(--motion),
+      transform var(--motion);
+  }
+}
+
+.linksReady {
+  li {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  li:nth-child(1) {
+    transition-delay: 0ms, 40ms;
+  }
+
+  li:nth-child(2) {
+    transition-delay: 50ms, 90ms;
+  }
+
+  li:nth-child(3) {
+    transition-delay: 100ms, 140ms;
+  }
+}
+
+.menuList {
+  width: 100%;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-inline: var(--elementPaddingX);
+  padding-block: var(--elementPaddingY);
+  min-width: calc(24px + (var(--elementPaddingX) * 2));
+  box-sizing: border-box;
+  white-space: nowrap;
+  /*
+  &:first-child {
+    margin-left: calc(-1 * var(--elementPaddingX));
+  }
+
+  &:last-of-type {
+    margin-right: calc(-1 * var(--elementPaddingX));
+  }
+  */
+}
+
+.measure {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.measureLogo {
+  margin-right: 0;
+}
+
+// LOGO:
+
+// TODO: Fold side padding into header link/button hit targets so the full
+// padded area is clickable (not only the icon/text box).
+.logoLink {
+  overflow: visible;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-right: auto;
+
+  @include hover.hover {
+    &:hover .logoImg {
+      animation: shake .5s;
+      animation-iteration-count: infinite;
+    }
+  }
+}
+
+.logoImg {
+  display: block;
+  flex-shrink: 0;
+  height: 32px;
+  width: 32px;
+  margin-right: 16px;
+  transform: translate(0, -2px);
+  pointer-events: none;
+  border: 0;
+}
+
+.logoUnderline {
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.logoLinkEffect {
+  top: calc(var(--elementPaddingY) + 8px);
+  right: var(--elementPaddingX);
+  left: calc(var(--elementPaddingX) + 48px);
+  line-height: 16px;
+
+  &::before {
+    top: 0;
+  }
+
+  &::after {
+    top: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root::before {
+    transition: none;
+  }
+
+  .links li {
+    transition: none;
+    transition-delay: 0ms;
+  }
+}

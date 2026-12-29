@@ -1,0 +1,51 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.root {
+  position: relative;
+  z-index: 10;
+  margin-top: 24px;
+  background: var(--cPrimary);
+  color: var(--cTextOnPrimary);
+  font-family: var(--fontJosefin), sans-serif;
+  padding: 64px;
+  margin-top: auto;
+}
+
+.wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+  box-sizing: border-box;
+  font-size: 14px;
+  line-height: 1.25;
+
+  @include media-queries.above(xs) {
+    padding: 0 32px 32px;
+  }
+}
+
+.copyright {
+  margin: 0;
+}
+
+.legal {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placeholder {
+  // color: var(--cTextOnPrimary);
+}

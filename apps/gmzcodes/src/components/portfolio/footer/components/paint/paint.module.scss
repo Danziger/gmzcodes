@@ -1,0 +1,158 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+@use '../../../../../styles/animations/shake';
+@use '@gmzcodes/styling/mixins/hover';
+
+.root {
+  --paintInset: 16px;
+
+  position: relative;
+  width: auto;
+  min-height: calc(100svh - (var(--paintInset) * 2));
+  margin: var(--paintInset);
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid #000;
+  background: var(--cBg);
+  user-select: none;
+  touch-action: none;
+
+  :global(body[data-app-hover]) & {
+    cursor: none;
+  }
+
+  @include media-queries.above(xs) {
+    --paintInset: 32px;
+  }
+
+  @include media-queries.above(md) {
+    --paintInset: 64px;
+  }
+}
+
+.toolbar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 0 16px;
+
+  @include media-queries.above(xs) {
+    padding: 0 32px;
+  }
+}
+
+.colors {
+  display: flex;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0 -4px;
+  box-sizing: border-box;
+  padding: 0 16px 0 0;
+}
+
+.item {
+  display: block;
+}
+
+.sample {
+  position: relative;
+  border: 0;
+  outline: none;
+  padding: 24px 4px 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-sizing: content-box;
+  background: transparent;
+  color: var(--color, #000);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 24px 4px 16px;
+    z-index: -1;
+    border-radius: 128px;
+    background: var(--bg, #fff);
+    transition: transform linear 100ms;
+    box-shadow: 0 0 24px 4px var(--shadow, rgb(0, 0, 0, 0.25));
+  }
+
+  @include hover.hover {
+    &:hover::before {
+      transform: scale(1.25);
+      box-shadow: 0 0 24px 8px var(--shadow, rgb(0, 0, 0, 0.25));
+    }
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    width: 0;
+    height: 0;
+    z-index: -1;
+    background: #000;
+    border-radius: 100%;
+    transform: translate(-50%, -50%);
+    transition: all linear 100ms;
+  }
+
+  :global(.focusActive) &:focus::after {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+.sampleCurrent::after {
+  width: 10px;
+  height: 10px;
+}
+
+.note {
+  font-size: 12px;
+  text-transform: uppercase;
+  line-height: 1;
+  color: white !important;
+  margin: 0 0 0 auto;
+  transform: translate(0, 3px);
+  white-space: nowrap;
+
+  @include hover.hover {
+    &:hover {
+      animation: shake 0.5s infinite;
+    }
+  }
+}
+
+.hiring {
+  padding: 8px 6px 4px;
+  background: red;
+  box-shadow: 0 0 24px 4px rgb(255, 0, 0, 0.25);
+}
+
+.attribution {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.attributionByName,
+.attributionSurname {
+  padding: 8px 8px 4px;
+  background: black;
+  box-shadow: 0 0 24px 4px rgb(255, 0, 255, 0.25);
+  pointer-events: none;
+}
+
+.attributionSurname {
+  transform: translate(0, -4px);
+}

@@ -1,0 +1,49 @@
+.notch {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: calc(var(--notchDepth) + var(--notchBorder));
+  overflow: hidden;
+  pointer-events: none;
+  transition: transform var(--notchMotion), width var(--notchMotion);
+}
+
+.notchShape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.notchFill {
+  fill: var(--notchFill, var(--cBg));
+  transition: d var(--notchMotion);
+}
+
+.notchStroke {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  transition: d var(--notchMotion);
+}
+
+// Instant snaps both the slide and the path. Tracking snaps only the slide,
+// so a raise can still animate while the notch follows a moving target.
+.notch[data-instant='true'],
+.notch[data-tracking='true'] {
+  transition: none;
+}
+
+.notch[data-instant='true'] .notchFill,
+.notch[data-instant='true'] .notchStroke {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notch,
+  .notchFill,
+  .notchStroke {
+    transition: none;
+  }
+}

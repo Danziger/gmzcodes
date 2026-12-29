@@ -1,0 +1,47 @@
+{
+  "name": "@gmzcodes/styling",
+  "version": "1.0.0",
+  "description": "Shared SCSS reset, utilities, media-query mixins, tokens skeleton, and focusActive helper.",
+  "homepage": "https://gmzcodes.com/libs/styling",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Danziger/gmzcodes.git",
+    "directory": "libs/styling"
+  },
+  "bugs": {
+    "url": "https://github.com/Danziger/gmzcodes/issues"
+  },
+  "author": {
+    "name": "Daniel Gámez Franco",
+    "url": "https://gmzcodes.com"
+  },
+  "license": "UNLICENSED",
+  "private": false,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.scss",
+    "./reset": "./src/reset.scss",
+    "./utilities": "./src/utilities.scss",
+    "./mixins/media-queries": "./src/mixins/_media-queries.scss",
+    "./mixins/hover": "./src/mixins/_hover.scss",
+    "./tokens": "./src/tokens.scss",
+    "./focus-active": {
+      "types": "./src/focus-active.d.ts",
+      "default": "./src/focus-active.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "*.scss",
+    "**/*.scss"
+  ],
+  "peerDependencies": {
+    "sass": ">=1.0.0"
+  }
+}

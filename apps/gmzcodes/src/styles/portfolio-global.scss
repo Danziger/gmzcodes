@@ -1,0 +1,27 @@
+@use '@gmzcodes/styling/reset';
+@use '@gmzcodes/styling/utilities';
+
+:root {
+  --cPrimary: #00f;
+  --cTextOnPrimary: #fff;
+  --cSecondary: #f0f;
+  --cTextOnSecondary: #fff;
+  --cNavBorder: rgb(223, 223, 223);
+  --cBg: #fff;
+  --cTextOnBg: #000;
+}
+
+html {
+  background: var(--cBg);
+  color: var(--cTextOnBg);
+  scroll-behavior: smooth;
+}
+
+html[data-overlay-open] {
+  overflow: hidden;
+}
+
+body {
+  background: var(--cBg);
+  font-family: var(--fontJosefin), sans-serif;
+}

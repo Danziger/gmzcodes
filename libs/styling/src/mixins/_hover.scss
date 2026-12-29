@@ -1,0 +1,18 @@
+/// Apply styles only when the primary input can hover and is precise.
+/// Use for `:hover` rules so a tap on a touch device cannot leave a sticky hover.
+///
+/// @example
+///   @use '@gmzcodes/styling/mixins/hover' as hover;
+///
+///   .card {
+///     @include hover.hover {
+///       &:hover {
+///         background: #f5f5f5;
+///       }
+///     }
+///   }
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    @content;
+  }
+}

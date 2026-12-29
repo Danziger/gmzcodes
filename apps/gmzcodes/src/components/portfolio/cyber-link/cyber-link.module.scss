@@ -1,0 +1,104 @@
+@use '../../../styles/animations/break';
+@use '@gmzcodes/styling/mixins/hover';
+
+.root {
+  --x1: 20%;
+  --w1: 20%;
+  --x2: 5%;
+  --w2: 35%;
+  --x3: 60%;
+  --w3: 30%;
+
+  position: relative;
+}
+
+.underline {
+  position: relative;
+  pointer-events: none;
+  box-shadow: inset 0 -2px var(--cSecondary);
+  display: inline-block;
+  line-height: 19px;
+}
+
+.underlineHidden {
+  composes: underline;
+  box-shadow: none;
+}
+
+.underline::before,
+.underline::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  display: none;
+}
+
+.underline::before {
+  bottom: 5px;
+  left: var(--x1);
+  width: var(--w1);
+  background: var(--cSecondary);
+}
+
+.underline::after {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--cSecondary);
+}
+
+@include hover.hover {
+  .root:hover .underline {
+    box-shadow: none;
+  }
+
+  .root:hover > .underline::before,
+  .root:hover > .underline::after {
+    display: block;
+    animation: break 0.5s infinite;
+  }
+}
+
+:global(.focusActive) .root:focus > .underline {
+  box-shadow: inset 0 -8px var(--cSecondary);
+}
+
+.linkEffect {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 9px;
+  overflow: hidden;
+  pointer-events: none;
+  line-height: 19px;
+  display: none;
+}
+
+@include hover.hover {
+  .root:hover > .linkEffect {
+    display: block;
+    animation: break 0.75s infinite;
+  }
+}
+
+.linkEffect::before,
+.linkEffect::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+}
+
+.linkEffect::before {
+  top: 2px;
+  left: var(--x2);
+  width: var(--w2);
+  background: var(--cSecondary);
+}
+
+.linkEffect::after {
+  top: 7px;
+  left: var(--x3);
+  width: var(--w3);
+  background: var(--cSecondary);
+}
