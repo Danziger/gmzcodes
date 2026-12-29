@@ -1,8 +1,9 @@
-import type { HomeLayoutProps } from './layout.types';
+import type { RootLayoutProps } from './layout.types';
 
 import { Document } from '@/components/document/document.component';
 import { metadata, viewport } from '@/components/document/document.constants';
 import appStyles from '@/components/portfolio/app/app.module.scss';
+import { Nav } from '@/components/portfolio/nav/nav.component';
 
 export { metadata, viewport };
 
@@ -24,10 +25,12 @@ const activeHoverScript = `
 })();
 `.trim();
 
-export default function HomeLayout({ children }: HomeLayoutProps) {
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <Document bodyClassName={appStyles.root} bodyScript={activeHoverScript}>
+      <Nav />
       {children}
+      <footer>Placeholder</footer>
     </Document>
   );
 }

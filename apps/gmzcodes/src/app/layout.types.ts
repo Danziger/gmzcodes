@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
 
-export interface HomeLayoutProps {
+export interface RootLayoutProps {
   children: ReactNode;
 }
