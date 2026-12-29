@@ -1,0 +1,43 @@
+.notch {
+  --marqueeMotion: 480ms cubic-bezier(0.2, 0, 0, 1);
+
+  position: absolute;
+  bottom: calc(-1 * var(--marqueeNotchBorder, 2px));
+  left: 0;
+  z-index: 2;
+  width: 36px;
+  height: 9px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity var(--marqueeMotion), left var(--marqueeMotion);
+}
+
+.visible {
+  opacity: 1;
+}
+
+.shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--c-nav-border);
+  stroke-width: 4;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.fill {
+  fill: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notch {
+    transition: none;
+  }
+}

@@ -1,6 +1,5 @@
 .root {
   display: block;
-  width: auto;
-  height: 28px;
+  max-width: none;
   filter: brightness(0);
 }

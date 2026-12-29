@@ -2,14 +2,82 @@
 @use '@gmzcodes/styling/mixins/media-queries';
 
 .root {
+  --marqueeGuideOffset: 16px;
+  --marqueeBorder: var(--c-nav-border);
+  --marqueeBorderWidth: 2px;
+  --marqueeNotchBorder: 2px;
+  --marqueeMotion: 480ms cubic-bezier(0.2, 0, 0, 1);
+
   position: relative;
   z-index: 10;
   width: 100%;
   margin-top: auto;
-  padding: 28px 0 24px;
-  overflow: hidden;
-  border-top: 1px solid color-mix(in srgb, var(--c-primary) 20%, transparent);
+  overflow: visible;
+  border-bottom: var(--marqueeBorderWidth) solid var(--marqueeBorder);
   color: var(--c-primary);
+}
+
+.viewport {
+  position: relative;
+  overflow: hidden;
+}
+
+.captionBand {
+  position: relative;
+  min-height: 88px;
+}
+
+.captionBand::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: var(--marqueeBorderWidth);
+  background: var(--marqueeBorder);
+  pointer-events: none;
+}
+
+.logoBand {
+  position: relative;
+}
+
+.guides {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.guide {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--c-secondary) 70%, transparent);
+  top: 50%;
+  transform: translateY(-50%);
+
+  &.guideTop {
+    transform: translateY(calc(-50% - var(--marqueeGuideOffset)));
+  }
+  
+  &.guideBottom {
+    transform: translateY(calc(-50% + var(--marqueeGuideOffset)));
+  }
+
+  &.guideCenter {
+    border-top: 1px dashed color-mix(in srgb, var(--c-primary) 70%, transparent);
+  }
+
+  &.guideTopFar {
+    transform: translateY(calc(-50% - 2 * var(--marqueeGuideOffset)));
+  }
+  
+  &.guideBottomFar {
+    transform: translateY(calc(-50% + 2 * var(--marqueeGuideOffset)));
+  }
 }
 
 .track {
@@ -21,15 +89,20 @@
 .list {
   display: flex;
   align-items: flex-start;
-  gap: 40px;
+  align-self: center;
+  gap: 80px;
   margin: 0;
   padding: 0 20px;
   list-style: none;
 
   @include media-queries.above(xs) {
-    gap: 56px;
+    gap: 80px;
     padding: 0 28px;
   }
+}
+
+.sizing .track {
+  animation-play-state: paused;
 }
 
 @include hover.hover {
@@ -46,7 +119,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .root {
+  .viewport {
     overflow-x: auto;
   }
 

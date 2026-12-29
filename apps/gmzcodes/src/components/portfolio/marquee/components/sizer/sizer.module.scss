@@ -1,0 +1,28 @@
+.root {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  padding-bottom: 8px;
+  transform: translateX(-50%);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-primary);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--c-primary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
