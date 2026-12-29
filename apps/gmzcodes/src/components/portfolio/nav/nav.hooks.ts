@@ -17,12 +17,13 @@ import { navFits } from './nav.utils';
  * is not in the document during the server render.
  *
  * @param ready - Whether the measure row is mounted and can be observed.
- * @returns `collapsed`, plus the refs to attach to the measure row and the last label.
+ * @returns `collapsed`, `measured`, plus the refs to attach to the measure row and the last label.
  */
 export function useNavCollapse(ready: boolean): NavCollapseState {
   const measureRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLSpanElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [measured, setMeasured] = useState(false);
 
   useLayoutEffect(() => {
     // 1. Wait until the client mount. The portal and measure row are missing before that.
@@ -36,6 +37,7 @@ export function useNavCollapse(ready: boolean): NavCollapseState {
 
     const update = (fits: boolean) => {
       setCollapsed(!fits);
+      setMeasured(true);
     };
 
     // 3. Measure once up front so the first paint already matches the current width.
@@ -74,5 +76,5 @@ export function useNavCollapse(ready: boolean): NavCollapseState {
     };
   }, [ready]);
 
-  return { collapsed, measureRef, sentinelRef };
+  return { collapsed, measured, measureRef, sentinelRef };
 }

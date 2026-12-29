@@ -30,6 +30,7 @@ export interface NavNotchBox {
 
 export interface NavCollapseState {
   collapsed: boolean;
+  measured: boolean;
   measureRef: RefObject<HTMLDivElement | null>;
   sentinelRef: RefObject<HTMLSpanElement | null>;
 }

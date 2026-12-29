@@ -59,7 +59,8 @@ export function Nav() {
   const mounted = useSyncExternalStore(subscribe, clientMounted, serverMounted);
   const current = currentNav(pathname);
   const logo = useLinkEffect();
-  const { collapsed, measureRef, sentinelRef } = useNavCollapse(mounted);
+  const { collapsed, measured, measureRef, sentinelRef } = useNavCollapse(mounted);
+  const linksReady = measured && !collapsed;
   const navRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -254,7 +255,7 @@ export function Nav() {
         </>
       ) : (
         <GenericList
-          className={styles.list}
+          className={clsx(styles.list, styles.links, { [styles.linksReady]: linksReady })}
           data={navItems}
           itemComponent={Item}
           itemKey={navItemKey}

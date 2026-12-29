@@ -78,6 +78,37 @@
   list-style: none;
 }
 
+.links {
+  li {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition:
+      opacity var(--motion),
+      transform var(--motion);
+  }
+}
+
+.linksReady {
+  li {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  li:nth-child(1) {
+    transition-delay: 0ms, 40ms;
+  }
+
+  li:nth-child(2) {
+    transition-delay: 50ms, 90ms;
+  }
+
+  li:nth-child(3) {
+    transition-delay: 100ms, 140ms;
+  }
+}
+
 .menuList {
   width: 100%;
   margin: 0;
@@ -176,5 +207,10 @@
 @media (prefers-reduced-motion: reduce) {
   .root::before {
     transition: none;
+  }
+
+  .links li {
+    transition: none;
+    transition-delay: 0ms;
   }
 }
