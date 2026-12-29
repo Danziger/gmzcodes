@@ -64,7 +64,10 @@ export function Mark({ data, additionalProps }: MarkProps) {
           pointerFocusRef.current = false;
           deactivate();
         }}
-        onClick={pin}
+        onClick={(event) => {
+          pin();
+          if (pointerFocusRef.current) event.currentTarget.blur();
+        }}
       >
         <span className={styles.logoWrapper}>
           <Logo id={data.id} />

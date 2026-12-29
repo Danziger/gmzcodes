@@ -109,19 +109,33 @@
     gap: 80px;
     padding: 0 28px;
   }
+
+  li {
+    filter: blur(0);
+    transition: filter var(--marqueeMotion);
+  }
 }
 
 .sizing .track,
 .paused .track,
 .pinned .track,
 .active .track,
-.root:focus-within .track {
+.root:has(:focus-visible) .track {
   animation-play-state: paused;
 }
 
 @include hover.hover {
   .logoBand:hover .track {
     animation-play-state: paused;
+  }
+
+  .logoBand:hover .list li {
+    filter: blur(4px);
+  }
+
+  .logoBand .list li:hover,
+  .logoBand .list li:focus-within {
+    filter: blur(0);
   }
 }
 
@@ -137,6 +151,10 @@
   }
 
   .shift {
+    transition: none;
+  }
+
+  .list li {
     transition: none;
   }
 
