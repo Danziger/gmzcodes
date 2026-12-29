@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useMarqueeHover } from '../../marquee.hooks';
 import { Logo } from '../logo/logo.component';
@@ -12,6 +12,7 @@ import type { MarkProps } from './mark.types';
 
 export function Mark({ data, additionalProps }: MarkProps) {
   const hover = useMarqueeHover();
+  const pointerFocusRef = useRef(false);
   const [itemNode, setItemNode] = useState<HTMLLIElement | null>(null);
   const active = hover?.activeNode != null && hover.activeNode === itemNode;
 
@@ -24,35 +25,52 @@ export function Mark({ data, additionalProps }: MarkProps) {
   };
 
   const pin = () => {
-    if (itemNode) hover?.pin(data, itemNode);
+    if (!itemNode) return;
+
+    hover?.pin(data, itemNode);
+    hover?.reveal(itemNode);
   };
 
   return (
     <li
       ref={setItemNode}
       className={styles.item}
-      onPointerEnter={activate}
-      onPointerLeave={deactivate}
     >
       <p
         className={clsx(styles.caption, { [styles.captionVisible]: active })}
         aria-hidden="true"
+        data-marquee-caption=""
       >
         {data.description}
       </p>
-      <span
+      <button
         className={styles.mark}
         tabIndex={additionalProps.clone ? -1 : 0}
         aria-label={`${ data.name }. ${ data.description }`}
-        onFocus={activate}
-        onBlur={deactivate}
+        onPointerEnter={activate}
+        onPointerLeave={deactivate}
+        onMouseDown={(event) => {
+          pointerFocusRef.current = true;
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+        }}
+        onFocus={() => {
+          activate();
+          if (itemNode && !pointerFocusRef.current) {
+            hover?.reveal(itemNode);
+          }
+        }}
+        onBlur={() => {
+          pointerFocusRef.current = false;
+          deactivate();
+        }}
         onClick={pin}
       >
         <span className={styles.logoWrapper}>
           <Logo id={data.id} />
           <Sizer id={data.id} clone={additionalProps.clone} className={styles.sizer} />
         </span>
-      </span>
+      </button>
     </li>
   );
 }

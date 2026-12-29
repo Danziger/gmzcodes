@@ -7,6 +7,7 @@
   flex-direction: column;
   align-items: center;
   width: auto;
+  height: 88px;
 }
 
 .caption {
@@ -32,14 +33,22 @@
 .captionVisible {
   opacity: 1;
   filter: blur(0);
-  pointer-events: auto;
 }
 
 .mark {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   color: inherit;
+  height: 100%;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--marqueeGap) / 2);
+    z-index: 1;
+  }
 }
 
 .logoWrapper {
@@ -67,7 +76,6 @@
   }
 }
 
-.mark:focus-visible,
 :global(.focusActive) .mark:focus {
   outline: 1px dotted #000;
   outline-offset: 4px;

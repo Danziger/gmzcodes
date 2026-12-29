@@ -52,4 +52,10 @@ export interface MarqueeHover {
   activate: (item: MarqueeItem, node: HTMLElement) => void;
   deactivate: (node: HTMLElement) => void;
   pin: (item: MarqueeItem, node: HTMLElement) => void;
+  reveal: (node: HTMLElement) => void;
+}
+
+export interface MarqueeBox {
+  left: number;
+  right: number;
 }

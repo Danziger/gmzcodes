@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Mark } from './components/mark/mark.component';
+import { marqueeDevMode, marqueeRevealMs } from './marquee.constants';
 import {
   MarqueeHoverContext,
   MarqueeSizerContext,
@@ -18,8 +19,15 @@ import type {
   MarqueeItemAdditionalProps,
   MarqueeProps,
 } from './marquee.types';
-import { itemCenterX } from './marquee.utils';
-import { marqueeDevMode } from './marquee.constants';
+import {
+  itemCenterX,
+  marqueeCounterpart,
+  marqueeJumpShift,
+  marqueeLoopWidth,
+  marqueeRevealDelta,
+  marqueeTranslateX,
+  marqueeUsesNativeScroll,
+} from './marquee.utils';
 
 import { Notch } from '@/components/common/notch/notch.component';
 import { NOTCH_VIEWBOX_WIDTH } from '@/components/common/notch/notch.constants';
@@ -44,9 +52,11 @@ export function MarqueeRoot<T>({
   const sizer = useMarqueeSizerState();
   const overlay = useOverlay();
   const rootRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const notchRaisedRef = useRef(false);
   const notchGen = useRef(0);
   const [sizing, setSizing] = useState(false);
+  const [shift, setShift] = useState(0);
   const [active, setActive] = useState<MarqueeActive | null>(null);
   const [notch, setNotch] = useState<NotchState>({
     x: 0,
@@ -96,12 +106,76 @@ export function MarqueeRoot<T>({
     });
   }, [measure]);
 
+  const reveal = useCallback((node: HTMLElement) => {
+    const viewport = viewportRef.current;
+
+    if (!viewport) return;
+
+    const track = viewport.querySelector('[class*="track"]');
+    const shiftNode = viewport.querySelector('[class*="shift"]');
+    let target = node;
+    let wrap = 0;
+    const visualShift = shiftNode instanceof HTMLElement ? marqueeTranslateX(shiftNode) : 0;
+
+    if (
+      track instanceof HTMLElement
+      && shiftNode instanceof HTMLElement
+      && !marqueeUsesNativeScroll(viewport)
+    ) {
+      const view = viewport.getBoundingClientRect();
+      const trackBox = track.getBoundingClientRect();
+      const previewDelta = marqueeRevealDelta(viewport, target);
+      const loopW = marqueeLoopWidth(track);
+
+      if (trackBox.right + Math.min(previewDelta, 0) < view.right + view.width) {
+        wrap = loopW;
+      } else if (trackBox.left + Math.max(previewDelta, 0) > view.left) {
+        wrap = -loopW;
+      }
+
+      if (wrap !== 0) {
+        marqueeJumpShift(shiftNode, visualShift + wrap);
+        target = marqueeCounterpart(target) ?? target;
+        setActive((current) => {
+          if (!current) return current;
+
+          return {
+            ...current,
+            node: target,
+            x: measure(target),
+          };
+        });
+      }
+    }
+
+    const requestedDelta = marqueeRevealDelta(viewport, target);
+    const view = viewport.getBoundingClientRect();
+    const trackBox = track instanceof HTMLElement ? track.getBoundingClientRect() : null;
+    const maxDelta = trackBox ? view.left - trackBox.left : requestedDelta;
+    const minDelta = trackBox ? view.right - trackBox.right : requestedDelta;
+    const delta = Math.min(maxDelta, Math.max(minDelta, requestedDelta));
+
+    if (Math.abs(delta) < 0.5 && wrap === 0) return;
+
+    if (marqueeUsesNativeScroll(viewport)) {
+      viewport.scrollTo({
+        left: viewport.scrollLeft - delta,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
+
+      return;
+    }
+
+    setShift(visualShift + wrap + delta);
+  }, [measure]);
+
   const hover = useMemo<MarqueeHover>(() => ({
     activeNode: active?.node ?? null,
     activate,
     deactivate,
     pin,
-  }), [active?.node, activate, deactivate, pin]);
+    reveal,
+  }), [active?.node, activate, deactivate, pin, reveal]);
 
   useEffect(() => {
     if (!active?.pinned) return undefined;
@@ -210,21 +284,66 @@ export function MarqueeRoot<T>({
     };
   }, [active, measure]);
 
+  useLayoutEffect(() => {
+    if (!active) return undefined;
+
+    const viewport = viewportRef.current;
+    const followUntil = performance.now() + (prefersReducedMotion() ? 0 : marqueeRevealMs);
+    let frame = 0;
+
+    const track = () => {
+      const centerX = measure(active.node);
+      const nextX = centerX - NOTCH_VIEWBOX_WIDTH / 2;
+
+      setNotch((current) => {
+        if (!current.raised || (current.x === nextX && current.instant)) return current;
+
+        return {
+          x: nextX,
+          width: NOTCH_VIEWBOX_WIDTH,
+          lean: 0,
+          instant: true,
+          raised: true,
+        };
+      });
+    };
+
+    const follow = () => {
+      track();
+      if (performance.now() < followUntil) frame = requestAnimationFrame(follow);
+    };
+
+    frame = requestAnimationFrame(follow);
+    viewport?.addEventListener('scroll', track);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener('scroll', track);
+    };
+  }, [active, measure, shift]);
+
   return (
     <MarqueeSizerContext.Provider value={sizer}>
       <MarqueeHoverContext.Provider value={hover}>
         <div
           {...rootProps}
           ref={rootRef}
-          className={clsx(styles.root, { [styles.sizing]: sizing, [styles.paused]: overlay.open }, className)}
-          onPointerEnter={() => setSizing(true)}
-          onPointerLeave={() => setSizing(false)}
+          className={clsx(styles.root, {
+            [styles.sizing]: sizing,
+            [styles.paused]: overlay.open,
+            [styles.pinned]: active?.pinned === true,
+            [styles.active]: active != null,
+          }, className)}
         >
-          <div className={styles.viewport}>
+          <div ref={viewportRef} className={styles.viewport}>
             <div className={styles.captionBand}>
               <Notch notch={notch} />
             </div>
-            <div className={styles.logoBand}>
+            <div
+              className={styles.logoBand}
+              onPointerEnter={() => setSizing(true)}
+              onPointerLeave={() => setSizing(false)}
+            >
               { marqueeDevMode && (
                 <div className={styles.guides} aria-hidden="true">
                   <span className={clsx(styles.guide, styles.guideTopFar)} />
@@ -234,22 +353,27 @@ export function MarqueeRoot<T>({
                   <span className={clsx(styles.guide, styles.guideBottomFar)} />
                 </div>
               )}
-              <div className={styles.track}>
-                <GenericList
-                  className={styles.list}
-                  data={data}
-                  itemComponent={itemComponent}
-                  itemKey={itemKey}
-                  additionalProps={mainItemProps}
-                />
-                <GenericList
-                  className={clsx(styles.list, styles.listClone)}
-                  aria-hidden="true"
-                  data={data}
-                  itemComponent={itemComponent}
-                  itemKey={cloneItemKey(itemKey)}
-                  additionalProps={cloneItemProps}
-                />
+              <div
+                className={styles.shift}
+                style={{ transform: `translateX(${ shift }px)` }}
+              >
+                <div className={styles.track}>
+                  <GenericList
+                    className={styles.list}
+                    data={data}
+                    itemComponent={itemComponent}
+                    itemKey={itemKey}
+                    additionalProps={mainItemProps}
+                  />
+                  <GenericList
+                    className={clsx(styles.list, styles.listClone)}
+                    aria-hidden="true"
+                    data={data}
+                    itemComponent={itemComponent}
+                    itemKey={cloneItemKey(itemKey)}
+                    additionalProps={cloneItemProps}
+                  />
+                </div>
               </div>
             </div>
           </div>

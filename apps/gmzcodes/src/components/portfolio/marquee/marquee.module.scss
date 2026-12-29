@@ -6,10 +6,11 @@
   --marqueeBorder: var(--c-nav-border);
   --marqueeBorderWidth: 2px;
   --marqueeMotion: 480ms cubic-bezier(0.2, 0, 0, 1);
+  --marqueeGap: 80px;
   --notch-border: 2px;
   --notch-depth: 7px;
   --notch-fill: var(--c-bg);
-  --motion: var(--marqueeMotion);
+  --notch-motion: var(--marqueeMotion);
 
   position: relative;
   z-index: 10;
@@ -28,6 +29,7 @@
 .captionBand {
   position: relative;
   min-height: 88px;
+  pointer-events: none !important;
 }
 
 .captionBand::after {
@@ -83,6 +85,11 @@
   }
 }
 
+.shift {
+  width: max-content;
+  transition: transform var(--marqueeMotion);
+}
+
 .track {
   display: flex;
   width: max-content;
@@ -93,10 +100,10 @@
   display: flex;
   align-items: flex-start;
   align-self: center;
-  gap: 80px;
   margin: 0;
   padding: 0 20px;
   list-style: none;
+  gap: var(--marqueeGap);
 
   @include media-queries.above(xs) {
     gap: 80px;
@@ -105,13 +112,15 @@
 }
 
 .sizing .track,
-.paused .track {
+.paused .track,
+.pinned .track,
+.active .track,
+.root:focus-within .track {
   animation-play-state: paused;
 }
 
 @include hover.hover {
-  .root:hover .track,
-  .root:focus-within .track {
+  .logoBand:hover .track {
     animation-play-state: paused;
   }
 }
@@ -125,6 +134,10 @@
 @media (prefers-reduced-motion: reduce) {
   .viewport {
     overflow-x: auto;
+  }
+
+  .shift {
+    transition: none;
   }
 
   .track {

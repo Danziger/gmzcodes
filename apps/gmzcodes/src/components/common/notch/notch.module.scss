@@ -6,7 +6,7 @@
   height: calc(var(--notch-depth) + var(--notch-border));
   overflow: hidden;
   pointer-events: none;
-  transition: transform var(--motion), width var(--motion);
+  transition: transform var(--notch-motion), width var(--notch-motion);
 }
 
 .notchShape {
@@ -18,14 +18,14 @@
 
 .notchFill {
   fill: var(--notch-fill, var(--c-bg));
-  transition: d var(--motion);
+  transition: d var(--notch-motion);
 }
 
 .notchStroke {
   fill: none;
   stroke-linecap: butt;
   stroke-linejoin: round;
-  transition: d var(--motion);
+  transition: d var(--notch-motion);
 }
 
 .notch[data-instant='true'],
