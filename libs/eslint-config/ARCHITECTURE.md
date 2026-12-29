@@ -529,6 +529,31 @@ The React and Next presets error on these imports:
 
 The filename rule errors under `components/` and `domain/` when a file name is off the list above. It does not require a bare `name.ts` when another primary file is present. A unit nested under another unit lives in that unit's `components/` directory. Until those folders exist, they match no files.
 
+## Viewport
+
+The viewport meta tag sets `interactive-widget=resizes-content`. A virtual keyboard then resizes the layout viewport, so the page layout uses the remaining space. [MDN documents the directive](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport#interactive-widget).
+
+Next.js exports it from the root layout:
+
+```ts
+import type { Viewport } from 'next';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  interactiveWidget: 'resizes-content',
+};
+```
+
+A Vite app writes the same directives in `index.html`:
+
+```html
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+/>
+```
+
 ## llms.txt
 
 Commit `public/llms.txt`. Generate it at build time. A static export does not add `app/llms.txt/route.ts`. Link the file with `rel="describedby"`. The generator stays in the product repo.
