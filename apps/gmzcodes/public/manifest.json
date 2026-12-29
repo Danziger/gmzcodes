@@ -89,9 +89,5 @@
   "orientation": "portrait",
   "display": "standalone",
   "background_color": "white",
-  "theme_color": "white",
-
-  "serviceworker": {
-    "src": "./service-worker.js"
-  }
+  "theme_color": "white"
 }
