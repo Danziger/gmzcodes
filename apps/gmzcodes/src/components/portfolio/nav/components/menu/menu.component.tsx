@@ -5,11 +5,11 @@ import { NAV_MENU_ID, navMenuHandle } from '../../nav.constants';
 import styles from './menu.module.scss';
 import type { MenuProps } from './menu.types';
 
-export function Menu({ open, onOpenChange, children }: MenuProps) {
+export function Menu({ isOpen, onOpenChange, children }: MenuProps) {
   return (
     <Dialog.Root
       handle={navMenuHandle}
-      open={open}
+      open={isOpen}
       onOpenChange={onOpenChange}
     >
       <Dialog.Portal>

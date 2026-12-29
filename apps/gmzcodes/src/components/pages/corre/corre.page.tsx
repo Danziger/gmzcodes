@@ -10,8 +10,8 @@ export function CorrePage() {
         variant="page"
         title="@gmzcodes/corre"
         description="Declaratively control how and when your code is executed. React hooks for timers and animation frames."
-        bottomSeparator
-        bottomMargin
+        hasBottomSeparator
+        hasBottomMargin
       />
       <div className={styles.body}>
         <CorreDocs />

@@ -22,7 +22,7 @@ export interface MarqueeItem {
 }
 
 export interface MarqueeItemAdditionalProps {
-  clone: boolean;
+  isClone: boolean;
 }
 
 export interface MarqueeOwnProps<T> {

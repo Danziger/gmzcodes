@@ -26,14 +26,18 @@ export function PageHeader({
   subtitle,
   description,
   titleTag = 'h1',
-  bottomSeparator = false,
-  bottomMargin = false,
+  hasBottomSeparator = false,
+  hasBottomMargin = false,
   className,
 }: PageHeaderProps) {
   const Heading = titleTag;
 
   return (
-    <header className={clsx(pageHeader({ variant, bottomSeparator, bottomMargin }), className)}>
+    <header className={clsx(pageHeader({
+      variant,
+      bottomSeparator: hasBottomSeparator,
+      bottomMargin: hasBottomMargin,
+    }), className)}>
       <Heading className={styles.heading}>
         <strong className={styles.title}>{title}</strong>
         {subtitle ? <span className={styles.subtitle}>{subtitle}</span> : null}

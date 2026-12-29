@@ -9,8 +9,8 @@ export function BlogPage() {
         variant="page"
         title="Blog"
         description="Notes from the GMZcodes monorepo."
-        bottomSeparator
-        bottomMargin
+        hasBottomSeparator
+        hasBottomMargin
       />
       <div className={styles.body}>
         <ul className={styles.list}>

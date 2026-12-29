@@ -85,7 +85,7 @@ export function Nav() {
   };
   const menuItemProps: NavItemAdditionalProps = {
     current,
-    menu: true,
+    hasMenu: true,
     onClick: closeMenu,
   };
 
@@ -158,9 +158,9 @@ export function Nav() {
         <>
           <Toggle
             ref={toggleRef}
-            open={menuOpen}
+            isOpen={menuOpen}
           />
-          <Menu open={menuOpen} onOpenChange={onMenuOpenChange}>
+          <Menu isOpen={menuOpen} onOpenChange={onMenuOpenChange}>
             <GenericList
               className={styles.menuList}
               data={navItems}

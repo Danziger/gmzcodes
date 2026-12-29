@@ -11,5 +11,5 @@ export interface CursorHandle {
 }
 
 export interface CursorProps {
-  enabled: boolean;
+  isEnabled: boolean;
 }

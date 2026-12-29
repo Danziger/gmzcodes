@@ -10,7 +10,7 @@ export interface PageHeaderProps {
   subtitle?: string;
   description?: string | ReactNode;
   titleTag?: PageHeaderTitleTag;
-  bottomSeparator?: boolean;
-  bottomMargin?: boolean;
+  hasBottomSeparator?: boolean;
+  hasBottomMargin?: boolean;
   className?: string;
 }

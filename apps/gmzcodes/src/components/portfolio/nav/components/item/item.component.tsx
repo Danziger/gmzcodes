@@ -9,7 +9,7 @@ import type { ItemProps } from './item.types';
 import { Link } from '@/components/common/link/link.component';
 
 export function Item({ data, additionalProps }: ItemProps) {
-  const menu = additionalProps.menu === true;
+  const menu = additionalProps.hasMenu === true;
 
   return (
     <li className={clsx(styles.root, { [styles.menuItem]: menu })}>

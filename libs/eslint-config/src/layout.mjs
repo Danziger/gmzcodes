@@ -1,11 +1,13 @@
 /**
  * Layout rules for the React and Next presets: unit file names, named object
- * types, the MobX `observer` split, private subcomponents, and compound scope.
+ * types, boolean prop prefixes, the MobX `observer` split, private
+ * subcomponents, and compound scope.
  */
 
 import js from '@eslint/js';
 
 import { sharedRules } from './base.mjs';
+import { booleanPrefixRule } from './boolean-prefix.mjs';
 import { compoundScopeRule } from './compound-scope.mjs';
 import { filenameParser, filenameRule } from './filename.mjs';
 import { inlineTypeRule } from './inline-type.mjs';
@@ -17,6 +19,7 @@ const layoutPlugin = {
   rules: {
     filename: filenameRule,
     'no-inline-type': inlineTypeRule,
+    'boolean-prefix': booleanPrefixRule,
     observer: observerRule,
     'private-component': privateComponentRule,
     'compound-scope': compoundScopeRule,
@@ -100,6 +103,7 @@ const layout = [
     plugins: { layout: layoutPlugin },
     rules: {
       'layout/no-inline-type': 'error',
+      'layout/boolean-prefix': 'error',
     },
   },
   {

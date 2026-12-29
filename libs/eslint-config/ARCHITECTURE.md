@@ -157,6 +157,8 @@ An object type is a name in `name.types.ts`. This covers the whole app: props, p
 
 The React and Next presets error on an inline object type in a signature, a field, a generic, an assertion, or `satisfies`. `layout/no-inline-type` is the rule. A value such as `{ title: pageTitle }` is not a type. The plain TypeScript preset does not include the rule.
 
+A boolean field on a type whose name ends in `Props` starts with `is`, `are`, `has`, `can`, `should`, or `did`, then an uppercase letter. `layout/boolean-prefix` is the rule. `isOpen`, `hasMenu`, `canSubmit`, `shouldSkip`, and `didLoad` pass. `menu` and `issue` do not.
+
 `type QuotePageProps = { quoteId: string }` is the definition, so it is allowed. A nested object inside that alias is not.
 
 ```ts

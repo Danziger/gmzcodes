@@ -30,4 +30,5 @@ The source file is [`libs/eslint-config/ARCHITECTURE.md`](libs/eslint-config/ARC
 - When a component needs to be connected to the store using a wrapper (e.g. Mobx), export the raw component as `ExampleComponent`, then `export const Example = observer(ExampleComponent)`. The same split applies to a similar wrapper. ESLint errors on an imported MobX `observer`, including `namespace.observer(...)`.
 - CSS module class names are camelCase. BEM, SMACSS, kebab-case, and snake_case are unused.
 - CSS custom properties are camelCase (`--logoLink`).
+- A boolean field on a `*Props` type starts with `is`, `are`, `has`, `can`, `should`, or `did` (`isOpen`, `hasMenu`).
 - Conditional classes use `clsx`. Variants use `class-variance-authority`.

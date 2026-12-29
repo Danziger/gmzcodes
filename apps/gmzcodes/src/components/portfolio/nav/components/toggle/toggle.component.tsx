@@ -7,7 +7,7 @@ import navStyles from '../../nav.module.scss';
 import styles from './toggle.module.scss';
 import type { ToggleProps } from './toggle.types';
 
-export function Toggle({ open, ref }: ToggleProps) {
+export function Toggle({ isOpen, ref }: ToggleProps) {
   return (
     <Dialog.Trigger
       ref={ref}
@@ -15,12 +15,12 @@ export function Toggle({ open, ref }: ToggleProps) {
       type="button"
       className={clsx(navStyles.item, styles.root)}
       aria-haspopup="dialog"
-      aria-expanded={open}
+      aria-expanded={isOpen}
       aria-controls={NAV_MENU_ID}
-      aria-label={open ? 'Close menu' : 'Open menu'}
+      aria-label={isOpen ? 'Close menu' : 'Open menu'}
     >
       <span className={styles.iconWrapper}>
-        <span className={clsx(styles.icon, { [styles.closeIcon]: open })} />
+        <span className={clsx(styles.icon, { [styles.closeIcon]: isOpen })} />
       </span>
     </Dialog.Trigger>
   );

@@ -20,7 +20,7 @@ export interface NavItemAdditionalProps {
   current: NavCurrent | null;
   setItemRef?: NavItemRefSetter;
   onClick?: () => void;
-  menu?: boolean;
+  hasMenu?: boolean;
 }
 
 export interface NavCollapseState {

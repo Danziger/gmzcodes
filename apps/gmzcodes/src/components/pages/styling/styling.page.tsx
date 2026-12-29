@@ -10,8 +10,8 @@ export function StylingPage() {
         variant="page"
         title="@gmzcodes/styling"
         description="Shared SCSS reset, utilities, media-query mixins, tokens skeleton, and focusActive helper."
-        bottomSeparator
-        bottomMargin
+        hasBottomSeparator
+        hasBottomMargin
       />
       <div className={styles.body}>
         <StylingDocs />

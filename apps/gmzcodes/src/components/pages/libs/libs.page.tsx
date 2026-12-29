@@ -12,8 +12,8 @@ export function LibsPage() {
         variant="page"
         title="Libs"
         description="Open-source packages from the GMZcodes monorepo."
-        bottomSeparator
-        bottomMargin
+        hasBottomSeparator
+        hasBottomMargin
       />
       <div className={styles.body}>
         <ul className={libsIndex.cards}>

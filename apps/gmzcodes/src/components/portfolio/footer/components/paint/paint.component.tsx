@@ -134,7 +134,7 @@ export const Paint = forwardRef<PaintHandle>(function Paint(_, ref) {
           </Link>
         )}
       </div>
-      <Cursor ref={cursorRef} enabled={cursorEnabled} />
+      <Cursor ref={cursorRef} isEnabled={cursorEnabled} />
       <DropZone
         ref={dropRef}
         onUpload={upload}

@@ -3,9 +3,9 @@
 import { clsx } from 'clsx';
 import type { MouseEvent } from 'react';
 
+import { marqueeDevMode } from '../../marquee.constants';
 import { useMarqueeSizer } from '../../marquee.hooks';
 
-import { marqueeDevMode } from '../../marquee.constants';
 import styles from './sizer.module.scss';
 import type { SizerProps } from './sizer.types';
 
@@ -13,12 +13,12 @@ function stopPin(event: MouseEvent<HTMLButtonElement>) {
   event.stopPropagation();
 }
 
-export function Sizer({ id, clone, className }: SizerProps) {
+export function Sizer({ id, isClone, className }: SizerProps) {
   const sizer = useMarqueeSizer();
 
   if (!marqueeDevMode || !sizer) return null;
 
-  const tabIndex = clone ? -1 : 0;
+  const tabIndex = isClone ? -1 : 0;
 
   return (
     <div className={clsx(styles.root, className)}>

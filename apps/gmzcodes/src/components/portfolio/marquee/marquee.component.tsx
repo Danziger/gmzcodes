@@ -35,8 +35,8 @@ import { useNotch } from '@/components/common/notch/notch.hooks';
 import { prefersReducedMotion } from '@/components/common/notch/notch.utils';
 import { useOverlay } from '@/components/common/overlay/overlay.hooks';
 
-const mainItemProps: MarqueeItemAdditionalProps = { clone: false };
-const cloneItemProps: MarqueeItemAdditionalProps = { clone: true };
+const mainItemProps: MarqueeItemAdditionalProps = { isClone: false };
+const cloneItemProps: MarqueeItemAdditionalProps = { isClone: true };
 
 function cloneItemKey<T>(itemKey: GenericListItemKey<T>): GenericListItemKey<T> {
   return (item, index) => `clone-${ itemKey(item, index) }`;

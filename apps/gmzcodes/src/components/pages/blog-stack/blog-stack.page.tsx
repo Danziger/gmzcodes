@@ -11,8 +11,8 @@ export function BlogStackPage() {
         variant="page"
         title="How I pick a stack"
         description="Most products I ship start from the same place: TypeScript end to end, a React UI, and a backend I can still reason about on a Friday afternoon. That is a default, not a religion. The useful part is knowing when to keep it, when to simplify it, and when to leave it."
-        bottomSeparator
-        bottomMargin
+        hasBottomSeparator
+        hasBottomMargin
       />
       <article className={essayStyles.essay}>
         <h2>TypeScript across the product</h2>

@@ -13,7 +13,7 @@ import { IS_DESKTOP } from '@/lib/browser.constants';
 
 export type { CursorHandle, CursorMode } from './cursor.types';
 
-export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ enabled }, ref) {
+export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ isEnabled }, ref) {
   const [transform, setTransform] = useState('translate3d(-128px, -128px, 0)');
   const [label, setLabel] = useState('0, 0');
   const [hidden, setHidden] = useState(true);
@@ -42,7 +42,7 @@ export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ en
       setHidden(true);
     },
     show() {
-      if (enabled) setHidden(false);
+      if (isEnabled) setHidden(false);
     },
     disableNative() {
       document.body.style.pointerEvents = 'none';
@@ -57,7 +57,7 @@ export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ en
         return;
       }
 
-      if (!enabled) {
+      if (!isEnabled) {
         setHidden(true);
 
         return;
@@ -66,11 +66,11 @@ export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ en
       setHidden(false);
       setInteractive(mode === 'interact');
     },
-  }), [enabled]);
+  }), [isEnabled]);
 
   useEffect(() => {
-    if (!enabled) setHidden(true);
-  }, [enabled]);
+    if (!isEnabled) setHidden(true);
+  }, [isEnabled]);
 
   useEffect(() => {
     if (!IS_DESKTOP) return undefined;

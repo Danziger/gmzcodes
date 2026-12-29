@@ -45,7 +45,7 @@ export function Mark({ data, additionalProps }: MarkProps) {
       </p>
       <button
         className={styles.mark}
-        tabIndex={additionalProps.clone ? -1 : 0}
+        tabIndex={additionalProps.isClone ? -1 : 0}
         aria-label={`${ data.name }. ${ data.description }`}
         onPointerEnter={activate}
         onPointerLeave={deactivate}
@@ -71,7 +71,7 @@ export function Mark({ data, additionalProps }: MarkProps) {
       >
         <span className={styles.logoWrapper}>
           <Logo id={data.id} />
-          <Sizer id={data.id} clone={additionalProps.clone} className={styles.sizer} />
+          <Sizer id={data.id} isClone={additionalProps.isClone} className={styles.sizer} />
         </span>
       </button>
     </li>
