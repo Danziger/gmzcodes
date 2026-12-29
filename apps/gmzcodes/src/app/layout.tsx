@@ -3,6 +3,7 @@ import type { RootLayoutProps } from './layout.types';
 import { Document } from '@/components/document/document.component';
 import { metadata, viewport } from '@/components/document/document.constants';
 import appStyles from '@/components/portfolio/app/app.module.scss';
+import { Footer } from '@/components/portfolio/footer/footer.component';
 import { Nav } from '@/components/portfolio/nav/nav.component';
 
 export { metadata, viewport };
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <Document bodyClassName={appStyles.root} bodyScript={activeHoverScript}>
       <Nav />
       {children}
-      <footer>Placeholder</footer>
+      <Footer />
     </Document>
   );
 }

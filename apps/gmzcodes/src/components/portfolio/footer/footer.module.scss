@@ -8,20 +8,6 @@
   font-family: var(--font-josefin), sans-serif;
 }
 
-.quiet {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0 16px 20px;
-  box-sizing: border-box;
-
-  @include media-queries.above(xs) {
-    padding: 0 32px 24px;
-  }
-}
-
 .meta {
   display: flex;
   flex-wrap: wrap;

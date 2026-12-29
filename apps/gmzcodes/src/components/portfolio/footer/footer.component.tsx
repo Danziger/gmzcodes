@@ -1,23 +1,19 @@
-'use client';
-
-import { forwardRef } from 'react';
-
-import { Paint } from './components/paint/paint.component';
+import { COPYRIGHT_HOLDER, COPYRIGHT_START_YEAR } from './footer.constants';
 import styles from './footer.module.scss';
-import type { FooterHandle } from './footer.types';
 
-import { Contact } from '@/components/portfolio/contact/contact.component';
-import { Recognition } from '@/components/portfolio/recognition/recognition.component';
+const copyrightYear = new Date().getFullYear();
 
-export const Footer = forwardRef<FooterHandle>(function Footer(_, ref) {
+function copyrightYears() {
+  if (COPYRIGHT_START_YEAR === copyrightYear) return `${ copyrightYear }`;
+
+  return `${ COPYRIGHT_START_YEAR }–${ copyrightYear }`;
+}
+
+export function Footer() {
   return (
     <footer className={styles.root}>
-      <div className={styles.quiet}>
-        <Recognition />
-        <Contact />
-      </div>
       <div className={styles.meta}>
-        <p className={styles.copyright}>© {new Date().getFullYear()} Dani Gámez Franco</p>
+        <p className={styles.copyright}>© {copyrightYears()} {COPYRIGHT_HOLDER}</p>
         <ul className={styles.legal}>
           <li>
             <span className={styles.placeholder}>Legal</span>
@@ -27,7 +23,6 @@ export const Footer = forwardRef<FooterHandle>(function Footer(_, ref) {
           </li>
         </ul>
       </div>
-      <Paint ref={ref} />
     </footer>
   );
-});
+}
