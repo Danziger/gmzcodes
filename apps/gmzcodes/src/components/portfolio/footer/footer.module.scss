@@ -4,10 +4,11 @@
   position: relative;
   z-index: 10;
   margin-top: 24px;
-  background: var(--c-primary);
-  color: var(--c-text-on-primary);
-  font-family: var(--font-josefin), sans-serif;
+  background: var(--cPrimary);
+  color: var(--cTextOnPrimary);
+  font-family: var(--fontJosefin), sans-serif;
   padding: 64px;
+  margin-top: auto;
 }
 
 .wrapper {
@@ -46,5 +47,5 @@
 }
 
 .placeholder {
-  // color: var(--c-text-on-primary);
+  // color: var(--cTextOnPrimary);
 }

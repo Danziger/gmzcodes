@@ -27,12 +27,12 @@ function randomLinkStyle(): CSSProperties {
   width3 = width3 < MIN_LINK_EFFECT_WIDTH ? 0 : width3;
 
   return {
-    '--x-1': `${ x1 }%`,
-    '--w-1': `${ width1 }%`,
-    '--x-2': `${ x2 }%`,
-    '--w-2': `${ width2 }%`,
-    '--x-3': `${ x3 }%`,
-    '--w-3': `${ width3 }%`,
+    '--x1': `${ x1 }%`,
+    '--w1': `${ width1 }%`,
+    '--x2': `${ x2 }%`,
+    '--w2': `${ width2 }%`,
+    '--x3': `${ x3 }%`,
+    '--w3': `${ width3 }%`,
   } as CSSProperties;
 }
 

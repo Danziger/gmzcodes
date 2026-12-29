@@ -826,7 +826,7 @@ export class JsPaint {
 
       if (this.lastDrawingIndex === randomIndex) {
         this.enable();
-        // TODO: Sync Footer / `--c-current` when Magic Paint resets the brush color
+        // TODO: Sync Footer / `--cCurrent` when Magic Paint resets the brush color
         // (this.setColor does not notify React state in home.page).
         this.setColor('#000000');
       }

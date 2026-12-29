@@ -2,16 +2,16 @@
 @use '@gmzcodes/styling/mixins/media-queries';
 
 .root {
-  --c-ruler: #{variables.$c-base};
-  --c-current: #000;
+  --cRuler: #{variables.$c-base};
+  --cCurrent: #000;
 
   position: relative;
   min-height: 100svh;
   margin: 0 auto;
-  font-family: var(--font-josefin), sans-serif;
+  font-family: var(--fontJosefin), sans-serif;
   font-size: 18px;
   line-height: 1.25;
-  color: var(--c-primary);
+  color: var(--cPrimary);
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;

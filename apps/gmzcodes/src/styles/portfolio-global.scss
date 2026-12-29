@@ -2,21 +2,18 @@
 @use '@gmzcodes/styling/utilities';
 
 :root {
-  --c-primary: #00f;
-  --c-text-on-primary: #fff;
-
-  --c-secondary: #f0f;
-  --c-text-on-secondary: #fff;
-
-  --c-nav-border: rgb(223, 223, 223);
-
-  --c-bg: #fff;
-  --c-text-on-bg: #000;
+  --cPrimary: #00f;
+  --cTextOnPrimary: #fff;
+  --cSecondary: #f0f;
+  --cTextOnSecondary: #fff;
+  --cNavBorder: rgb(223, 223, 223);
+  --cBg: #fff;
+  --cTextOnBg: #000;
 }
 
 html {
-  background: var(--c-bg);
-  color: var(--c-text-on-bg);
+  background: var(--cBg);
+  color: var(--cTextOnBg);
 }
 
 html[data-overlay-open] {
@@ -24,6 +21,6 @@ html[data-overlay-open] {
 }
 
 body {
-  background: var(--c-bg);
-  font-family: var(--font-josefin), sans-serif;
+  background: var(--cBg);
+  font-family: var(--fontJosefin), sans-serif;
 }

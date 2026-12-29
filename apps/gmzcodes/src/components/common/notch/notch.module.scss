@@ -3,10 +3,10 @@
   bottom: 0;
   left: 0;
   z-index: 3;
-  height: calc(var(--notch-depth) + var(--notch-border));
+  height: calc(var(--notchDepth) + var(--notchBorder));
   overflow: hidden;
   pointer-events: none;
-  transition: transform var(--notch-motion), width var(--notch-motion);
+  transition: transform var(--notchMotion), width var(--notchMotion);
 }
 
 .notchShape {
@@ -17,15 +17,15 @@
 }
 
 .notchFill {
-  fill: var(--notch-fill, var(--c-bg));
-  transition: d var(--notch-motion);
+  fill: var(--notchFill, var(--cBg));
+  transition: d var(--notchMotion);
 }
 
 .notchStroke {
   fill: none;
   stroke-linecap: butt;
   stroke-linejoin: round;
-  transition: d var(--notch-motion);
+  transition: d var(--notchMotion);
 }
 
 // Instant snaps both the slide and the path. Tracking snaps only the slide,

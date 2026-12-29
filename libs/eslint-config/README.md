@@ -165,7 +165,7 @@ pnpm add -D stylelint stylelint-config-standard-scss @stylistic/stylelint-plugin
 export { default } from '@gmzcodes/eslint-config/stylelint';
 ```
 
-Indentation is 2 spaces, matching the EditorConfig preset. Formatting rules that Stylelint removed in version 16 come from `@stylistic/stylelint-plugin`, under the `@stylistic/scss` namespace. Class selectors are camelCase (`selector-class-pattern`) so a CSS module can export `styles.logoLink`.
+Indentation is 2 spaces, matching the EditorConfig preset. Formatting rules that Stylelint removed in version 16 come from `@stylistic/stylelint-plugin`, under the `@stylistic/scss` namespace. Class selectors are camelCase (`selector-class-pattern`) so a CSS module can export `styles.logoLink`. Custom properties are camelCase too (`custom-property-pattern`).
 
 ## EditorConfig
 

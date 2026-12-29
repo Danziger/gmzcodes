@@ -18,7 +18,7 @@
   width: max-content;
   max-width: min(280px, calc(100vw - 32px));
   margin: 0;
-  color: color-mix(in srgb, var(--c-primary) 75%, transparent);
+  color: color-mix(in srgb, var(--cPrimary) 75%, transparent);
   font-size: 16px;
   line-height: 1.3;
   opacity: 0;

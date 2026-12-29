@@ -490,6 +490,8 @@ The React and Next presets error only for an imported MobX `observer`, including
 
 A unit's styles live in `name.module.scss`. Class selectors are camelCase, so the module exports `styles.logoLink`. Stylelint checks this with `selector-class-pattern`.
 
+CSS custom properties are camelCase as well (`--logoLink`). Stylelint checks this with `custom-property-pattern`.
+
 CSS modules already scope the class to the file. BEM, SMACSS, kebab-case, and snake_case are unused.
 
 The app imports the shared reset once at the root, from `@gmzcodes/styling/reset`. Call `installFocusActive()` from `@gmzcodes/styling/focus-active` on every page that loads that reset. Component styles stay in modules. `.noBreak`, `.visuallyHidden`, and `.focusActive` are the global-class exceptions.

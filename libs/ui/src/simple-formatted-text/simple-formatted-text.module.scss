@@ -1,5 +1,5 @@
 .root {
-  --simple-formatted-text-gap: 16px;
+  --simpleFormattedTextGap: 16px;
 
   p,
   ul,
@@ -16,14 +16,14 @@
   ul + p,
   ol + p,
   li + li {
-    margin-top: var(--simple-formatted-text-gap);
+    margin-top: var(--simpleFormattedTextGap);
   }
 }
 
 .tight {
-  --simple-formatted-text-gap: 8px;
+  --simpleFormattedTextGap: 8px;
 }
 
 .wide {
-  --simple-formatted-text-gap: 16px;
+  --simpleFormattedTextGap: 16px;
 }

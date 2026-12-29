@@ -24,7 +24,7 @@
   width: 100vw;
   right: calc(100% + 8px);
   border-bottom: 1px solid variables.$c-base;
-  border-color: var(--c-ruler);
+  border-color: var(--cRuler);
   transition: right linear 250ms, width linear 250ms;
   opacity: 0.25;
 
@@ -40,7 +40,7 @@
   width: 100vw;
   left: calc(100% + 40px);
   border-bottom: 1px solid variables.$c-base;
-  border-color: var(--c-ruler);
+  border-color: var(--cRuler);
   transition: right linear 250ms, width linear 250ms;
   opacity: 0.0625;
 
@@ -56,7 +56,7 @@
   height: 100vh;
   bottom: calc(100% + 8px);
   border-right: 1px solid variables.$c-base;
-  border-color: var(--c-ruler);
+  border-color: var(--cRuler);
   transition: bottom linear 250ms, height linear 250ms;
   opacity: 0.25;
 
@@ -72,7 +72,7 @@
   height: 100vh;
   top: calc(100% + 40px);
   border-right: 1px solid variables.$c-base;
-  border-color: var(--c-ruler);
+  border-color: var(--cRuler);
   transition: bottom linear 250ms, height linear 250ms;
   opacity: 0.0625;
 
@@ -86,7 +86,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--c-current);
+  background: var(--cCurrent);
   filter: invert(1);
   transition: transform linear 250ms;
 
@@ -100,7 +100,7 @@
   .isInteractive &,
   .isClickable & {
     border-radius: 100%;
-    background: var(--c-ruler);
+    background: var(--cRuler);
     filter: none;
 
     &::before {
@@ -122,8 +122,8 @@
   width: 64px;
   height: 64px;
   padding: 8px 0 0 8px;
-  color: var(--c-ruler);
-  font-family: var(--font-josefin), sans-serif;
+  color: var(--cRuler);
+  font-family: var(--fontJosefin), sans-serif;
   font-size: 10px;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -138,7 +138,7 @@
     height: 32px;
     border-top: 2px solid variables.$c-base;
     border-left: 2px solid variables.$c-base;
-    border-color: var(--c-ruler);
+    border-color: var(--cRuler);
     background: #000;
     backface-visibility: hidden;
     mix-blend-mode: difference;

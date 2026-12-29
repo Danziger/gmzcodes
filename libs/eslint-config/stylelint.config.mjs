@@ -19,7 +19,8 @@ const stylelintConfig = {
     'max-nesting-depth': 4,
     'selector-max-id': 1,
     'color-function-notation': 'legacy',
-    'custom-property-pattern': null,
+    // Custom properties are camelCase, matching CSS module class names.
+    'custom-property-pattern': '^[a-z][a-zA-Z0-9]*$',
     'scss/dollar-variable-pattern': null,
     'alpha-value-notation': 'number',
     'scss/comment-no-empty': null,

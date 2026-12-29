@@ -1,12 +1,12 @@
 @use '../../../styles/animations/shake';
 
 .root {
-  --drop-zone-accent: blue;
+  --dropZoneAccent: blue;
 
   position: fixed;
   inset: 0;
   transform: translateZ(0);
-  background: color-mix(in srgb, var(--c-bg) 75%, transparent);
+  background: color-mix(in srgb, var(--cBg) 75%, transparent);
   backdrop-filter: blur(16px);
   z-index: 50;
   padding: 24px;
@@ -21,7 +21,7 @@
     content: '';
     position: absolute;
     inset: 8px;
-    border: 2px solid var(--drop-zone-accent, black);
+    border: 2px solid var(--dropZoneAccent, black);
     border-radius: 4px;
     pointer-events: none;
   }
@@ -37,7 +37,7 @@
 }
 
 .hasError {
-  --drop-zone-accent: red;
+  --dropZoneAccent: red;
 }
 
 .closeErrorButton {

@@ -2,12 +2,12 @@
 @use '@gmzcodes/styling/mixins/hover';
 
 .root {
-  --x-1: 20%;
-  --w-1: 20%;
-  --x-2: 5%;
-  --w-2: 35%;
-  --x-3: 60%;
-  --w-3: 30%;
+  --x1: 20%;
+  --w1: 20%;
+  --x2: 5%;
+  --w2: 35%;
+  --x3: 60%;
+  --w3: 30%;
 
   position: relative;
 }
@@ -15,7 +15,7 @@
 .underline {
   position: relative;
   pointer-events: none;
-  box-shadow: inset 0 -2px var(--c-secondary);
+  box-shadow: inset 0 -2px var(--cSecondary);
   display: inline-block;
   line-height: 19px;
 }
@@ -35,16 +35,16 @@
 
 .underline::before {
   bottom: 5px;
-  left: var(--x-1);
-  width: var(--w-1);
-  background: var(--c-secondary);
+  left: var(--x1);
+  width: var(--w1);
+  background: var(--cSecondary);
 }
 
 .underline::after {
   bottom: 0;
   left: 0;
   width: 100%;
-  background: var(--c-secondary);
+  background: var(--cSecondary);
 }
 
 @include hover.hover {
@@ -60,7 +60,7 @@
 }
 
 :global(.focusActive) .root:focus > .underline {
-  box-shadow: inset 0 -8px var(--c-secondary);
+  box-shadow: inset 0 -8px var(--cSecondary);
 }
 
 .linkEffect {
@@ -91,14 +91,14 @@
 
 .linkEffect::before {
   top: 2px;
-  left: var(--x-2);
-  width: var(--w-2);
-  background: var(--c-secondary);
+  left: var(--x2);
+  width: var(--w2);
+  background: var(--cSecondary);
 }
 
 .linkEffect::after {
   top: 7px;
-  left: var(--x-3);
-  width: var(--w-3);
-  background: var(--c-secondary);
+  left: var(--x3);
+  width: var(--w3);
+  background: var(--cSecondary);
 }

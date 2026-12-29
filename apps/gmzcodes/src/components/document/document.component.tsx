@@ -17,14 +17,14 @@ const josefin = Josefin_Sans({
   subsets: ['latin'],
   weight: ['400'],
   display: 'swap',
-  variable: '--font-josefin',
+  variable: '--fontJosefin',
 });
 
 const cardo = Cardo({
   subsets: ['latin'],
   weight: '700',
   display: 'swap',
-  variable: '--font-cardo',
+  variable: '--fontCardo',
 });
 
 interface DocumentProps {

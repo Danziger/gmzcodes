@@ -29,4 +29,5 @@ The source file is [`libs/eslint-config/ARCHITECTURE.md`](libs/eslint-config/ARC
 - A public part keeps the parent name. Export `const Modal = { Root, Header, Body, Footer }` from `modal.component.tsx`. Use `<Modal.Root>` and `<Modal.Header>`. Do not import `Header`.
 - When a component needs to be connected to the store using a wrapper (e.g. Mobx), export the raw component as `ExampleComponent`, then `export const Example = observer(ExampleComponent)`. The same split applies to a similar wrapper. ESLint errors on an imported MobX `observer`, including `namespace.observer(...)`.
 - CSS module class names are camelCase. BEM, SMACSS, kebab-case, and snake_case are unused.
+- CSS custom properties are camelCase (`--logoLink`).
 - Conditional classes use `clsx`. Variants use `class-variance-authority`.

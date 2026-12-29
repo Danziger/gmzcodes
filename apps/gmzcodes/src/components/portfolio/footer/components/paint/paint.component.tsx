@@ -80,7 +80,7 @@ export const Paint = forwardRef<PaintHandle>(function Paint(_, ref) {
 
   const changeColor = (hex: string) => {
     setColor(hex);
-    document.body.style.setProperty('--c-current', hex);
+    document.body.style.setProperty('--cCurrent', hex);
     paintRef.current?.setColor(hex);
   };
 

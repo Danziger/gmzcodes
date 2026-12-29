@@ -22,9 +22,9 @@
   background-size: 2px 12.5%, 8px 50%, 64px 100%;
   background-repeat: repeat-x, repeat-x, repeat-x;
   background-image:
-    linear-gradient(to right, var(--c-ruler) 0, var(--c-ruler) 1px, transparent 1px, transparent 2px),
-    linear-gradient(to right, var(--c-ruler) 0, var(--c-ruler) 1px, transparent 1px, transparent 8px),
-    linear-gradient(to right, var(--c-ruler) 0, var(--c-ruler) 1px, transparent 1px, transparent 64px);
+    linear-gradient(to right, var(--cRuler) 0, var(--cRuler) 1px, transparent 1px, transparent 2px),
+    linear-gradient(to right, var(--cRuler) 0, var(--cRuler) 1px, transparent 1px, transparent 8px),
+    linear-gradient(to right, var(--cRuler) 0, var(--cRuler) 1px, transparent 1px, transparent 64px);
 }
 
 .y {
@@ -39,9 +39,9 @@
   background-size: 12.5% 2px, 50% 8px, 100% 64px;
   background-repeat: repeat-y, repeat-y, repeat-y;
   background-image:
-    linear-gradient(to bottom, var(--c-ruler) 0, var(--c-ruler) 1px, transparent 1px, transparent 2px),
-    linear-gradient(to bottom, var(--c-ruler) 0, var(--c-ruler) 1px, transparent 1px, transparent 8px),
-    linear-gradient(to bottom, var(--c-ruler) 0, var(--c-ruler) 1px, transparent 1px, transparent 64px);
+    linear-gradient(to bottom, var(--cRuler) 0, var(--cRuler) 1px, transparent 1px, transparent 2px),
+    linear-gradient(to bottom, var(--cRuler) 0, var(--cRuler) 1px, transparent 1px, transparent 8px),
+    linear-gradient(to bottom, var(--cRuler) 0, var(--cRuler) 1px, transparent 1px, transparent 64px);
 }
 
 .zero {
@@ -54,15 +54,15 @@
   background: #000;
   background-clip: padding-box;
   padding: 0;
-  border-top: 2px solid var(--c-ruler);
-  border-left: 2px solid var(--c-ruler);
+  border-top: 2px solid var(--cRuler);
+  border-left: 2px solid var(--cRuler);
   z-index: 1;
   opacity: 1;
 
   &::before {
     content: '';
     position: absolute;
-    border: 1px solid var(--c-ruler);
+    border: 1px solid var(--cRuler);
     width: 4px;
     height: 4px;
     top: 50%;
@@ -74,8 +74,8 @@
 
 .stepX,
 .stepY {
-  color: var(--c-ruler);
-  font-family: var(--font-josefin), sans-serif;
+  color: var(--cRuler);
+  font-family: var(--fontJosefin), sans-serif;
   font-size: 8px;
   line-height: 1;
   font-variant-numeric: tabular-nums;

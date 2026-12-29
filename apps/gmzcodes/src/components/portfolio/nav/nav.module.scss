@@ -5,12 +5,12 @@
 .root {
   --elementPaddingX: 16px;
   --elementPaddingY: 16px;
-  --notch-border: 2px;
-  --notch-border-color: var(--c-nav-border);
-  --notch-depth: 7px;
-  --notch-fill: var(--c-bg);
+  --notchBorder: 2px;
+  --notchBorderColor: var(--cNavBorder);
+  --notchDepth: 7px;
+  --notchFill: var(--cBg);
   --motion: 180ms cubic-bezier(0.2, 0, 0, 1);
-  --notch-motion: var(--motion);
+  --notchMotion: var(--motion);
 
   position: fixed;
   width: 100%;
@@ -20,7 +20,7 @@
   display: flex;
   flex-wrap: nowrap;
   justify-content: space-between;
-  font-family: var(--font-josefin), sans-serif;
+  font-family: var(--fontJosefin), sans-serif;
   color: #000;
   font-size: 12px;
   font-weight: 600;
@@ -38,7 +38,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: color-mix(in srgb, var(--c-bg) 75%, transparent);
+    background: color-mix(in srgb, var(--cBg) 75%, transparent);
     backdrop-filter: blur(16px);
     pointer-events: none;
     transition:
@@ -53,8 +53,8 @@
     bottom: 0;
     left: 0;
     z-index: 1;
-    height: var(--notch-border);
-    background: var(--notch-border-color);
+    height: var(--notchBorder);
+    background: var(--notchBorderColor);
     pointer-events: none;
   }
 
@@ -65,7 +65,7 @@
 
 .menuOpen {
   &::before {
-    background: var(--c-bg);
+    background: var(--cBg);
     backdrop-filter: blur(0);
   }
 }
