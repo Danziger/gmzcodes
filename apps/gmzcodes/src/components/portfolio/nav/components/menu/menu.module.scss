@@ -1,0 +1,61 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  opacity: 1;
+  backdrop-filter: blur(16px);
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+    backdrop-filter 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 80px 16px 24px;
+  overflow: hidden;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  min-height: 0;
+  background: transparent;
+  color: #000;
+  outline: none;
+  opacity: 1;
+  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+.scroll {
+  overflow: hidden auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .popup {
+    transition: none;
+  }
+}

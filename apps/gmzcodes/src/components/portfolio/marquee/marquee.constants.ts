@@ -1,5 +1,9 @@
 import type { MarqueeItem } from './marquee.types';
 
+
+// export const marqueeDevMode = process.env.NODE_ENV !== 'production';
+export const marqueeDevMode = false;
+
 export const marqueeItems = [
   {
     id: 'cow-swap',

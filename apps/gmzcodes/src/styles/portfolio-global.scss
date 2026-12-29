@@ -5,13 +5,18 @@
   --c-primary: #00f;
   --c-secondary: #f0f;
   --c-nav-border: rgb(223, 223, 223);
+  --c-bg: #fff;
 }
 
-html,
-body {
-  background: #fff;
+html {
+  background: var(--c-bg);
+}
+
+html[data-overlay-open] {
+  overflow: hidden;
 }
 
 body {
+  background: var(--c-bg);
   font-family: var(--font-josefin), sans-serif;
 }

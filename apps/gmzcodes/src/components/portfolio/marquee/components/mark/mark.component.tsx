@@ -35,7 +35,7 @@ export function Mark({ data, additionalProps }: MarkProps) {
       onPointerLeave={deactivate}
     >
       <p
-        className={clsx(styles.caption, active && styles.captionVisible)}
+        className={clsx(styles.caption, { [styles.captionVisible]: active })}
         aria-hidden="true"
       >
         {data.description}

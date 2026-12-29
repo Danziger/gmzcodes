@@ -8,6 +8,7 @@ import {
   PLAUSIBLE_SCRIPT_ID,
 } from './document.constants';
 
+import { OverlayProvider } from '@/components/common/overlay/overlay.component';
 import { SiteEffects } from '@/components/site-effects/site-effects.component';
 
 import '@/styles/portfolio-global.scss';
@@ -39,7 +40,9 @@ export function Document({ children, bodyClassName, bodyScript }: DocumentProps)
         <ChunkLoadRecovery storageKey={CHUNK_LOAD_RECOVERY_STORAGE_KEY} />
         {bodyScript ? <script dangerouslySetInnerHTML={{ __html: bodyScript }} /> : null}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
-        {children}
+        <OverlayProvider>
+          {children}
+        </OverlayProvider>
         <SiteEffects />
         <PlausibleScript scriptId={PLAUSIBLE_SCRIPT_ID} />
       </body>

@@ -114,7 +114,7 @@ export const Paint = forwardRef<PaintHandle>(function Paint(_, ref) {
             <li key={sample.hex} className={styles.item}>
               <button
                 type="button"
-                className={clsx(styles.sample, sample.hex === color && styles.sampleCurrent)}
+                className={clsx(styles.sample, { [styles.sampleCurrent]: sample.hex === color })}
                 style={{ ['--bg' as string]: sample.hex, ['--shadow' as string]: sample.shadow }}
                 title={sample.label}
                 aria-label={sample.label}

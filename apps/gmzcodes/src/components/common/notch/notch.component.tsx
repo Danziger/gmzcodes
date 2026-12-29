@@ -1,30 +1,37 @@
-import { NAV_NOTCH_DEPTH, NAV_NOTCH_VIEWBOX_WIDTH, notchCurve, notchPath } from '../../nav.utils';
-
+import {
+  NOTCH_BORDER,
+  NOTCH_BORDER_COLOR,
+  NOTCH_DEPTH,
+  NOTCH_VIEWBOX_WIDTH,
+} from './notch.constants';
 import styles from './notch.module.scss';
-import type { NavNotchProps } from './notch.types';
+import type { NotchProps } from './notch.types';
+import { notchCurve, notchPath } from './notch.utils';
 
-export function NavNotch({
+export function Notch({
   notch,
-  border,
-  borderColor,
-}: NavNotchProps) {
-  const curve = notchCurve(notch.lean, border);
+  border = NOTCH_BORDER,
+  borderColor = NOTCH_BORDER_COLOR,
+}: NotchProps) {
+  const curve = notchCurve(notch.lean, notch.raised);
+  const path = notchPath(notch.lean, notch.raised);
 
   return (
     <span
       className={styles.notch}
       data-indicator="active"
       data-instant={notch.instant ? 'true' : 'false'}
+      data-raised={notch.raised ? 'true' : 'false'}
       data-lean={notch.lean > 0 ? 'right' : notch.lean < 0 ? 'left' : 'none'}
       style={{
         transform: `translateX(${ notch.x }px)`,
         width: notch.width,
       }}
+      aria-hidden="true"
     >
       <svg
         className={styles.notchShape}
-        viewBox={`0 0 ${ NAV_NOTCH_VIEWBOX_WIDTH } ${ NAV_NOTCH_DEPTH + border }`}
-        aria-hidden
+        viewBox={`0 ${ -border } ${ NOTCH_VIEWBOX_WIDTH } ${ NOTCH_DEPTH + border }`}
       >
         {border > 0 ? (
           <path
@@ -38,7 +45,7 @@ export function NavNotch({
         ) : null}
         <path
           className={styles.notchFill}
-          style={{ d: `path("${ notchPath(notch.lean, border) }")` }}
+          style={{ d: `path("${ path }")` }}
         />
       </svg>
     </span>

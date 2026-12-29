@@ -41,7 +41,7 @@ useEffect(() => installFocusActive(), []);
 
 ## Reset
 
-The reset sets `box-sizing` on elements and pseudo-elements, font smoothing, `body { margin: 0; min-height: 100dvh }`, inherited link color, `text-decoration: none`, heading `font-size` and `font-weight` inherit, form `font` and `color` inherit, stripped button chrome, block media, `[hidden]`, and a `prefers-reduced-motion` clamp.
+The reset sets `box-sizing` on elements and pseudo-elements, `html { overflow-y: scroll; scrollbar-gutter: stable }`, font smoothing, `body { margin: 0; min-height: 100dvh }`, inherited link color, `text-decoration: none`, heading `font-size` and `font-weight` inherit, form `font` and `color` inherit, stripped button chrome, block media, `[hidden]`, and a `prefers-reduced-motion` clamp.
 
 Margin and padding go to `0` on `h1`–`h6`, `ul`, `ol`, `p`, `fieldset`, `dl`, `dd`, and `dt`. Lists lose markers. Fieldsets lose the border.
 

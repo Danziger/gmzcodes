@@ -1,6 +1,0 @@
-export const MARQUEE_NOTCH_DEPTH = 7;
-export const MARQUEE_NOTCH_SPAN = 32;
-export const MARQUEE_NOTCH_EDGE_HANDLE = 15;
-export const MARQUEE_NOTCH_TIP_HANDLE = 7;
-export const MARQUEE_NOTCH_BORDER = 2;
-export const MARQUEE_NOTCH_VIEWBOX_WIDTH = 36;

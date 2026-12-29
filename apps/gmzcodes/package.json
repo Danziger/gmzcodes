@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@base-ui/react": "1.10.0",
     "@gmzcodes/corre": "workspace:*",
     "@gmzcodes/eslint-config": "workspace:*",
     "@gmzcodes/styling": "workspace:*",

@@ -1,9 +1,10 @@
 .notch {
   position: absolute;
-  bottom: calc(-1 * var(--notch-border));
+  bottom: 0;
   left: 0;
   z-index: 3;
-  height: calc(var(--notch-border) + var(--notch-depth));
+  height: calc(var(--notch-depth) + var(--notch-border));
+  overflow: hidden;
   pointer-events: none;
   transition: transform var(--motion), width var(--motion);
 }
@@ -12,11 +13,11 @@
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .notchFill {
-  fill: var(--notch-fill, #fff);
+  fill: var(--notch-fill, var(--c-bg));
   transition: d var(--motion);
 }
 

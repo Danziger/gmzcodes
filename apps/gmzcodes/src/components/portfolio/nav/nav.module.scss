@@ -8,7 +8,7 @@
   --notch-border: 2px;
   --notch-border-color: var(--c-nav-border);
   --notch-depth: 7px;
-  --notch-fill: #fff;
+  --notch-fill: var(--c-bg);
   --motion: 180ms cubic-bezier(0.2, 0, 0, 1);
 
   position: fixed;
@@ -16,9 +16,8 @@
   max-width: 800px;
   top: 0;
   z-index: 999;
-  backdrop-filter: blur(16px);
-  background: rgb(255, 255, 255, .75);
   display: flex;
+  flex-wrap: nowrap;
   justify-content: space-between;
   font-family: var(--font-josefin), sans-serif;
   color: #000;
@@ -29,8 +28,22 @@
   // margin: 0 -16px;
   // width: auto;
   overflow: visible;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 0;
+  left: 0;
+  margin: 0 auto;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--c-bg) 75%, transparent);
+    backdrop-filter: blur(16px);
+    pointer-events: none;
+    transition:
+      background-color var(--motion),
+      backdrop-filter var(--motion);
+  }
 
   &::after {
     content: '';
@@ -49,21 +62,39 @@
   }
 }
 
+.menuOpen {
+  &::before {
+    background: var(--c-bg);
+    backdrop-filter: blur(0);
+  }
+}
+
 .list {
   display: flex;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
   margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.menuList {
+  width: 100%;
+  margin: 0;
+  padding: 8px 0;
   list-style: none;
 }
 
 .item {
   position: relative;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   padding-inline: var(--elementPaddingX);
   padding-block: var(--elementPaddingY);
   min-width: calc(24px + (var(--elementPaddingX) * 2));
   box-sizing: border-box;
+  white-space: nowrap;
   /*
   &:first-child {
     margin-left: calc(-1 * var(--elementPaddingX));
@@ -75,6 +106,24 @@
   */
 }
 
+.measure {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.measureLogo {
+  margin-right: 0;
+}
+
 // LOGO:
 
 // TODO: Fold side padding into header link/button hit targets so the full
@@ -82,6 +131,7 @@
 .logoLink {
   overflow: visible;
   z-index: 2;
+  flex-shrink: 0;
   margin-right: auto;
 
   @include hover.hover {
@@ -93,6 +143,8 @@
 }
 
 .logoImg {
+  display: block;
+  flex-shrink: 0;
   height: 32px;
   width: 32px;
   margin-right: 16px;
@@ -103,6 +155,7 @@
 
 .logoUnderline {
   line-height: 16px;
+  white-space: nowrap;
 }
 
 .logoLinkEffect {
@@ -117,5 +170,11 @@
 
   &::after {
     top: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root::before {
+    transition: none;
   }
 }

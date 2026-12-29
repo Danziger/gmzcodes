@@ -1,4 +1,10 @@
+import { Dialog } from '@base-ui/react/dialog';
+
 import type { NavItem } from './nav.types';
+
+export const NAV_MENU_ID = 'nav-menu';
+
+export const navMenuHandle = Dialog.createHandle();
 
 export const navItems = [
   {

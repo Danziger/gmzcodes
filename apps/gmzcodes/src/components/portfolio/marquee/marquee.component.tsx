@@ -5,7 +5,6 @@ import { clsx } from 'clsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Mark } from './components/mark/mark.component';
-import { Notch } from './components/notch/notch.component';
 import {
   MarqueeHoverContext,
   MarqueeSizerContext,
@@ -20,6 +19,13 @@ import type {
   MarqueeProps,
 } from './marquee.types';
 import { itemCenterX } from './marquee.utils';
+import { marqueeDevMode } from './marquee.constants';
+
+import { Notch } from '@/components/common/notch/notch.component';
+import { NOTCH_VIEWBOX_WIDTH } from '@/components/common/notch/notch.constants';
+import type { NotchState } from '@/components/common/notch/notch.types';
+import { prefersReducedMotion } from '@/components/common/notch/notch.utils';
+import { useOverlay } from '@/components/common/overlay/overlay.hooks';
 
 const mainItemProps: MarqueeItemAdditionalProps = { clone: false };
 const cloneItemProps: MarqueeItemAdditionalProps = { clone: true };
@@ -36,10 +42,19 @@ export function MarqueeRoot<T>({
   ...rootProps
 }: MarqueeProps<T>) {
   const sizer = useMarqueeSizerState();
+  const overlay = useOverlay();
   const rootRef = useRef<HTMLDivElement>(null);
+  const notchRaisedRef = useRef(false);
+  const notchGen = useRef(0);
   const [sizing, setSizing] = useState(false);
   const [active, setActive] = useState<MarqueeActive | null>(null);
-  const [notchX, setNotchX] = useState(0);
+  const [notch, setNotch] = useState<NotchState>({
+    x: 0,
+    width: NOTCH_VIEWBOX_WIDTH,
+    lean: 0,
+    instant: true,
+    raised: false,
+  });
 
   const measure = useCallback((node: HTMLElement) => {
     const root = rootRef.current;
@@ -105,23 +120,94 @@ export function MarqueeRoot<T>({
   }, [active?.pinned]);
 
   useLayoutEffect(() => {
-    if (!active) return undefined;
+    if (!active) {
+      notchGen.current += 1;
+
+      if (!notchRaisedRef.current) return undefined;
+
+      notchRaisedRef.current = false;
+      setNotch((current) => ({
+        ...current,
+        lean: 0,
+        instant: prefersReducedMotion(),
+        raised: false,
+      }));
+
+      return undefined;
+    }
 
     const update = () => {
-      const x = measure(active.node);
+      const centerX = measure(active.node);
+      const nextX = centerX - NOTCH_VIEWBOX_WIDTH / 2;
+      const appearing = !notchRaisedRef.current;
+      const generation = ++notchGen.current;
+      const instant = prefersReducedMotion();
 
-      setNotchX((current) => (x === current ? current : x));
       setActive((current) => {
         if (!current) return current;
 
-        return x === current.x ? current : { ...current, x };
+        return centerX === current.x ? current : { ...current, x: centerX };
+      });
+
+      if (appearing) {
+        if (instant) {
+          notchRaisedRef.current = true;
+          setNotch({
+            x: nextX,
+            width: NOTCH_VIEWBOX_WIDTH,
+            lean: 0,
+            instant: true,
+            raised: true,
+          });
+
+          return;
+        }
+
+        setNotch({
+          x: nextX,
+          width: NOTCH_VIEWBOX_WIDTH,
+          lean: 0,
+          instant: true,
+          raised: false,
+        });
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (generation !== notchGen.current) return;
+
+            notchRaisedRef.current = true;
+            setNotch({
+              x: nextX,
+              width: NOTCH_VIEWBOX_WIDTH,
+              lean: 0,
+              instant: false,
+              raised: true,
+            });
+          });
+        });
+
+        return;
+      }
+
+      setNotch((current) => {
+        if (current.x === nextX && current.raised) return current;
+
+        return {
+          x: nextX,
+          width: NOTCH_VIEWBOX_WIDTH,
+          lean: 0,
+          instant: false,
+          raised: true,
+        };
       });
     };
 
     update();
     window.addEventListener('resize', update);
 
-    return () => window.removeEventListener('resize', update);
+    return () => {
+      notchGen.current += 1;
+      window.removeEventListener('resize', update);
+    };
   }, [active, measure]);
 
   return (
@@ -130,25 +216,24 @@ export function MarqueeRoot<T>({
         <div
           {...rootProps}
           ref={rootRef}
-          className={clsx(styles.root, sizing && styles.sizing, className)}
+          className={clsx(styles.root, { [styles.sizing]: sizing, [styles.paused]: overlay.open }, className)}
           onPointerEnter={() => setSizing(true)}
           onPointerLeave={() => setSizing(false)}
         >
           <div className={styles.viewport}>
             <div className={styles.captionBand}>
-              <Notch
-                x={notchX}
-                visible={active != null}
-              />
+              <Notch notch={notch} />
             </div>
             <div className={styles.logoBand}>
-              <div className={styles.guides} aria-hidden="true">
-                <span className={clsx(styles.guide, styles.guideTopFar)} />
-                <span className={clsx(styles.guide, styles.guideTop)} />
-                <span className={clsx(styles.guide, styles.guideCenter)} />
-                <span className={clsx(styles.guide, styles.guideBottom)} />
-                <span className={clsx(styles.guide, styles.guideBottomFar)} />
-              </div>
+              { marqueeDevMode && (
+                <div className={styles.guides} aria-hidden="true">
+                  <span className={clsx(styles.guide, styles.guideTopFar)} />
+                  <span className={clsx(styles.guide, styles.guideTop)} />
+                  <span className={clsx(styles.guide, styles.guideCenter)} />
+                  <span className={clsx(styles.guide, styles.guideBottom)} />
+                  <span className={clsx(styles.guide, styles.guideBottomFar)} />
+                </div>
+              )}
               <div className={styles.track}>
                 <GenericList
                   className={styles.list}

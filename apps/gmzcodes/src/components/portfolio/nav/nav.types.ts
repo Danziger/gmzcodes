@@ -1,3 +1,5 @@
+import type { RefObject } from 'react';
+
 import type { HttpsStringOrInternalPath } from '@/components/common/link/link.types';
 
 export type NavCurrent = 'home' | 'libs' | 'blog' | 'cv';
@@ -16,17 +18,18 @@ export type NavItemRefSetter = (id: NavItemId, node: HTMLAnchorElement | null) =
 
 export interface NavItemAdditionalProps {
   current: NavCurrent | null;
-  setItemRef: NavItemRefSetter;
-}
-
-export interface NavNotchState {
-  x: number;
-  width: number;
-  lean: number;
-  instant: boolean;
+  setItemRef?: NavItemRefSetter;
+  onClick?: () => void;
+  menu?: boolean;
 }
 
 export interface NavNotchBox {
   x: number;
   width: number;
+}
+
+export interface NavCollapseState {
+  collapsed: boolean;
+  measureRef: RefObject<HTMLDivElement | null>;
+  sentinelRef: RefObject<HTMLSpanElement | null>;
 }

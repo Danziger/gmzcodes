@@ -5,8 +5,11 @@
   --marqueeGuideOffset: 16px;
   --marqueeBorder: var(--c-nav-border);
   --marqueeBorderWidth: 2px;
-  --marqueeNotchBorder: 2px;
   --marqueeMotion: 480ms cubic-bezier(0.2, 0, 0, 1);
+  --notch-border: 2px;
+  --notch-depth: 7px;
+  --notch-fill: var(--c-bg);
+  --motion: var(--marqueeMotion);
 
   position: relative;
   z-index: 10;
@@ -101,7 +104,8 @@
   }
 }
 
-.sizing .track {
+.sizing .track,
+.paused .track {
   animation-play-state: paused;
 }
 

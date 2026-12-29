@@ -88,7 +88,7 @@ export const Cursor = forwardRef<CursorHandle, CursorProps>(function Cursor({ en
 
   return (
     <div
-      className={clsx(styles.root, interactive && styles.isInteractive, clickable && styles.isClickable)}
+      className={clsx(styles.root, { [styles.isInteractive]: interactive, [styles.isClickable]: clickable })}
       style={{ transform, display: hidden ? 'none' : undefined }}
     >
       <div className={styles.rulerHorizontalPrimary} />

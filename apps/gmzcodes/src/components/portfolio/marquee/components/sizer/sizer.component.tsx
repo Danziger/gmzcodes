@@ -5,10 +5,9 @@ import type { MouseEvent } from 'react';
 
 import { useMarqueeSizer } from '../../marquee.hooks';
 
+import { marqueeDevMode } from '../../marquee.constants';
 import styles from './sizer.module.scss';
 import type { SizerProps } from './sizer.types';
-
-const isDev = process.env.NODE_ENV !== 'production';
 
 function stopPin(event: MouseEvent<HTMLButtonElement>) {
   event.stopPropagation();
@@ -17,7 +16,7 @@ function stopPin(event: MouseEvent<HTMLButtonElement>) {
 export function Sizer({ id, clone, className }: SizerProps) {
   const sizer = useMarqueeSizer();
 
-  if (!isDev || !sizer) return null;
+  if (!marqueeDevMode || !sizer) return null;
 
   const tabIndex = clone ? -1 : 0;
 

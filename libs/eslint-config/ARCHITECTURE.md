@@ -512,7 +512,7 @@ const comparison = cva(styles.root, {
 });
 
 export function ComparisonComponent({ tone, open }: ComparisonProps) {
-  return <section className={clsx(comparison({ tone }), open && styles.open)} />;
+  return <section className={clsx(comparison({ tone }), { [styles.open]: open })} />;
 }
 ```
 
