@@ -1,9 +1,9 @@
 import { BoxGeometry, CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three';
 
 import type { IdeaFlightPalette } from '../../idea-flight.types';
-import { clamp, pop, ramp } from '../../idea-flight.utils';
+import { clamp, mix, pop, ramp } from '../../idea-flight.utils';
 
-import type { Cloud } from './flight-sky.types';
+import type { Cloud, FlightSkyState } from './flight-sky.types';
 
 const CLOUD_COUNT = 16;
 const CLOUD_SPAN = 720;
@@ -13,6 +13,13 @@ function noise(seed: number) {
   const value = Math.sin(seed * 91.7 + 13.1) * 43758.5453;
 
   return value - Math.floor(value);
+}
+
+/** Keeps a looping coordinate centred on the plane. */
+function wrap(value: number) {
+  const looped = ((value % CLOUD_SPAN) + CLOUD_SPAN) % CLOUD_SPAN;
+
+  return looped - CLOUD_SPAN / 2;
 }
 
 /** Low-poly clouds made of boxes, after the Codrops "Aviator" tutorial, and a flat sun. */
@@ -32,7 +39,7 @@ export class FlightSky {
     });
     const puff = new BoxGeometry(12, 12, 12);
 
-    this.sun = new Mesh(new CircleGeometry(62, 48), new MeshBasicMaterial({ color: accent }));
+    this.sun = new Mesh(new CircleGeometry(62, 48), new MeshBasicMaterial({ color: accent, fog: false }));
     this.sun.rotation.y = Math.PI / 2;
     this.object.add(this.sun);
 
@@ -61,20 +68,26 @@ export class FlightSky {
     }
   }
 
-  update(progress: number, travel: number) {
+  update({ progress, travel, drift, chase }: FlightSkyState) {
     const sunrise = pop(progress, 0.7, 0.785);
+    const isAhead = chase > 0.5;
 
     this.object.visible = progress > 0.56;
-    this.sun.position.set(-330, -110 + sunrise * 126, -92);
+    // Behind the plane in the side view. Off to the left in the game, where it cannot pass for a ring.
+    this.sun.position.set(mix(-330, -420, chase), mix(-110 + sunrise * 126, 110, chase), mix(-92, -560, chase));
+    this.sun.rotation.y = mix(Math.PI / 2, 0.64, chase);
 
     this.clouds.forEach((cloud, index) => {
       const { x, y, z, scale } = this.layout[index];
-      const wrapped = (z + travel) % CLOUD_SPAN - CLOUD_SPAN / 2;
+      const wrapped = wrap(z + travel);
       const arrive = pop(progress, 0.57 + index * 0.003, 0.625 + index * 0.003);
+      // The game needs clouds all around and out of the way. They swap while too small to see.
+      const across = isAhead ? wrap(x * 3.4 + drift) : x;
+      const reach = isAhead ? Math.max(Math.abs(wrapped), Math.abs(across)) : Math.abs(wrapped);
       // Shrink at both ends of the loop, so nothing appears at full size.
-      const visible = clamp(ramp(CLOUD_SPAN / 2 - Math.abs(wrapped), 0, 60));
+      const visible = clamp(ramp(CLOUD_SPAN / 2 - reach, 0, 60)) * Math.abs(1 - 2 * chase);
 
-      cloud.position.set(x, y, wrapped);
+      cloud.position.set(across, isAhead ? 95 + y : y, wrapped);
       cloud.scale.setScalar(Math.max(scale * arrive * visible, 0.001));
     });
   }

@@ -34,7 +34,7 @@ export class FlightGround {
         uAccent: { value: displayColor(palette.accent) },
         uInk: { value: displayColor(palette.ink) },
         uTime: { value: 0 },
-        uTravel: { value: 0 },
+        uTravel: { value: new Vector2() },
         uSea: { value: 0 },
         uBend: { value: 0 },
         uShoreZ: { value: -1000 },
@@ -42,6 +42,8 @@ export class FlightGround {
         uPlaneShadow: { value: 0 },
         uCardShadow: { value: 0 },
         uShadowBlur: { value: 1 },
+        uShadowYaw: { value: 0 },
+        uShadowScale: { value: 1 },
         uShadowPosition: { value: new Vector2() },
       },
     });
@@ -56,7 +58,7 @@ export class FlightGround {
 
     this.object.position.y = state.height;
     uniforms.uTime.value = state.elapsedSeconds;
-    uniforms.uTravel.value = state.travel % TRAVEL_WRAP;
+    uniforms.uTravel.value.set(state.drift % TRAVEL_WRAP, state.travel % TRAVEL_WRAP);
     uniforms.uSea.value = state.sea;
     uniforms.uBend.value = state.bend;
     uniforms.uShoreZ.value = state.shoreZ;
@@ -64,6 +66,8 @@ export class FlightGround {
     uniforms.uPlaneShadow.value = state.planeShadow * clamp(1.15 - altitude / 70, 0.25, 1);
     uniforms.uCardShadow.value = state.cardShadow;
     uniforms.uShadowBlur.value = 0.8 + altitude * 0.09;
+    uniforms.uShadowYaw.value = state.planeYaw;
+    uniforms.uShadowScale.value = state.planeScale;
     uniforms.uShadowPosition.value.set(state.planeX + altitude * 0.14, state.planeZ + altitude * 0.14);
   }
 

@@ -6,7 +6,7 @@ export const TRAVEL_WRAP = 9600;
 
 export const groundVertexShader = /* glsl */ `
   uniform float uTime;
-  uniform float uTravel;
+  uniform vec2 uTravel;
   uniform float uSea;
   uniform float uBend;
   uniform float uShoreZ;
@@ -22,10 +22,10 @@ export const groundVertexShader = /* glsl */ `
     vec3 p = position;
     float cell = ${ GROUND_CELL.toFixed(1) };
 
-    p.z += mod(uTravel, cell);
+    p.xz += mod(uTravel, cell);
 
     // Waves belong to the water, not to the mesh, so they are keyed by cell.
-    vec2 id = floor(vec2(position.x, position.z) / cell + 0.5) - vec2(0.0, floor(uTravel / cell));
+    vec2 id = floor(vec2(position.x, position.z) / cell + 0.5) - floor(uTravel / cell);
     float angle = hash(id) * 6.2831 + uTime * (0.7 + hash(id + 17.0) * 1.3);
     float amplitude = 1.2 + hash(id + 31.0) * 2.6;
 
@@ -44,13 +44,15 @@ export const groundFragmentShader = /* glsl */ `
   uniform vec3 uPrimary;
   uniform vec3 uAccent;
   uniform vec3 uInk;
-  uniform float uTravel;
+  uniform vec2 uTravel;
   uniform float uSea;
   uniform float uShoreZ;
   uniform float uGrid;
   uniform float uPlaneShadow;
   uniform float uCardShadow;
   uniform float uShadowBlur;
+  uniform float uShadowYaw;
+  uniform float uShadowScale;
   uniform vec2 uShadowPosition;
 
   varying vec3 vPosition;
@@ -73,7 +75,7 @@ export const groundFragmentShader = /* glsl */ `
   }
 
   void main() {
-    vec2 surface = vec2(vPosition.x, vPosition.z - uTravel);
+    vec2 surface = vPosition.xz - uTravel;
     float distance = length(vPosition.xz);
 
     float lines = gridLine(surface, ${ GRID_STEP.toFixed(1) }) * 0.16 + gridLine(surface, ${ (GRID_STEP * 5).toFixed(1) }) * 0.2;
@@ -83,7 +85,7 @@ export const groundFragmentShader = /* glsl */ `
     float edge = fwidth(vPosition.x);
     float side = abs(vPosition.x);
     float strip = smoothstep(edge, -edge, side - 17.0) * smoothstep(0.5, -0.5, vPosition.z - uShoreZ + 26.0) * uSea;
-    float dash = smoothstep(edge, -edge, side - 0.7) * step(0.5, fract(vPosition.z / 20.0 - uTravel / 20.0));
+    float dash = smoothstep(edge, -edge, side - 0.7) * step(0.5, fract((vPosition.z - uTravel.y) / 20.0));
     float border = smoothstep(edge, -edge, abs(side - 15.2) - 0.45);
     float start = step(abs(vPosition.z - uShoreZ + 40.0), 7.0) * step(0.45, fract(side / 4.4)) * step(side, 13.2);
 
@@ -104,7 +106,12 @@ export const groundFragmentShader = /* glsl */ `
 
     vec3 color = mix(paper, water, smoothstep(0.0, 1.0, uShoreZ < -900.0 ? vSea : smoothstep(0.3, 0.6, vSea)));
 
+    float turnSin = sin(uShadowYaw);
+    float turnCos = cos(uShadowYaw);
     vec2 p = vPosition.xz - uShadowPosition;
+
+    p = vec2(p.x * turnCos - p.y * turnSin, p.x * turnSin + p.y * turnCos) / uShadowScale;
+
     float plane = min(box(p - vec2(0.0, -7.75), vec2(32.0, 8.2)), min(box(p, vec2(2.4, 32.0)), box(p - vec2(0.0, 26.0), vec2(12.0, 5.5))));
     float card = box(vPosition.xz - vec2(2.0, 2.0), vec2(32.0, 20.7));
     float shade = (1.0 - smoothstep(-uShadowBlur, uShadowBlur, plane)) * uPlaneShadow;

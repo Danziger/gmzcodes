@@ -1,19 +1,6 @@
 .root {
-  max-width: 28em;
-  min-height: 46vh;
-  scroll-margin-top: 38vh;
-}
-
-.long {
-  min-height: 72vh;
-}
-
-// Only the text has a background, so the scene stays visible between beats.
-.card {
-  width: fit-content;
-  margin-left: -16px;
-  padding: 16px;
-  background: color-mix(in srgb, var(--cBg) 92%, transparent);
+  position: relative;
+  height: var(--beatLength);
 }
 
 .title {
@@ -27,6 +14,7 @@
 
 .body {
   margin: 0;
+  max-width: 28em;
   font-family: var(--fontJosefin), sans-serif;
   font-size: 18px;
   line-height: 1.35;
@@ -36,10 +24,11 @@
 .still {
   display: block;
   width: 100%;
+  max-width: 28em;
   height: auto;
 }
 
 .compact {
-  min-height: 0;
+  height: auto;
   margin-bottom: 40px;
 }

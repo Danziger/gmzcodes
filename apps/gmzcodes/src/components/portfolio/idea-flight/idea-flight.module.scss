@@ -1,11 +1,12 @@
 @use '@gmzcodes/styling/mixins/media-queries';
+@use '../../../styles/mixins/stage-layout';
 
 .root {
   position: relative;
   background: var(--cBg);
 }
 
-// The stage spans the whole section, behind copy that scrolls normally.
+// The stage stays on screen for the whole section. The steps give the section its height.
 .track {
   position: absolute;
   inset: 0;
@@ -35,17 +36,32 @@
   visibility: visible;
 }
 
-// The scene measures this box and draws its first frame exactly over it.
+// The game takes the whole screen, and stays there when a phone turns and the
+// section changes height. Fingers steer, so they must not scroll.
+.playing {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  height: auto;
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+// The scene measures this box and keeps the plane where it is: in the middle of
+// the space the copy leaves. The offset is half of what the copy takes.
 .pixelLogo {
   display: block;
   width: 128px;
   height: 128px;
   image-rendering: pixelated;
-  transform: translateY(8svh);
+  transform: translateY(144px);
 
-  @include media-queries.above(xs) {
+  @include stage-layout.beside {
     width: 192px;
     height: 192px;
+    transform: translate(232px, 4svh);
   }
 }
 
@@ -53,81 +69,72 @@
   visibility: hidden;
 }
 
-.content {
-  position: relative;
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0 16px 20vh;
-  box-sizing: border-box;
-  pointer-events: none;
+.column {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 64px;
 
-  @include media-queries.above(xs) {
-    padding: 0 32px 20vh;
-  }
-
-  a,
-  button,
-  p,
-  h2,
-  h3 {
-    pointer-events: auto;
+  @include stage-layout.beside {
+    justify-content: center;
+    padding: 64px 0 0 16px;
   }
 }
 
 .skip {
-  display: block;
-  width: fit-content;
-  margin: 24px 0 16px auto;
+  position: absolute;
+  bottom: 24px;
+  left: 16px;
   color: var(--cTextOnBg);
+  background: color-mix(in srgb, var(--cBg) 92%, transparent);
   font-family: var(--fontJosefin), sans-serif;
   font-size: 14px;
   line-height: 1.25;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
+  pointer-events: auto;
 
-.storyTitle {
-  margin: 0 0 12px;
-  max-width: 28em;
-  font-family: var(--fontCardo), serif;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--cPrimary);
-
-  @include media-queries.above(xs) {
-    font-size: 40px;
+  @include stage-layout.beside {
+    left: 32px;
   }
 }
 
-.intro {
-  margin: 0 0 12vh;
-  max-width: 28em;
-  padding: 8px 0;
-  background: color-mix(in srgb, var(--cBg) 88%, transparent);
-  font-family: var(--fontJosefin), sans-serif;
-  font-size: 18px;
-  line-height: 1.35;
-  color: var(--cTextOnBg);
-}
-
-.playWrap {
-  margin: 16px 0 0;
+.skipHidden {
+  visibility: hidden;
 }
 
 .play {
-  padding: 8px 0;
+  padding: 12px 20px 8px;
   border: 0;
-  background: none;
-  color: var(--cPrimary);
-  font-family: var(--fontJosefin), sans-serif;
-  font-size: 18px;
+  background: var(--cPrimary);
+  color: var(--cTextOnPrimary);
+  font: inherit;
   line-height: 1.25;
-  text-decoration: underline;
-  text-decoration-color: var(--cSecondary);
-  text-underline-offset: 4px;
   cursor: pointer;
+}
+
+.beats {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px 100svh;
+  box-sizing: border-box;
+  pointer-events: none;
+
+  @include media-queries.above(xs) {
+    padding: 0 32px 100svh;
+  }
+}
+
+.storyTitle {
+  margin: 0 0 32px;
+  font-family: var(--fontCardo), serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
 }
 
 // Reduced motion, no WebGL, and a lost context all end here: a plain document.
@@ -139,7 +146,7 @@
   .stage {
     position: static;
     height: auto;
-    padding: 96px 0 0;
+    padding: 96px 0 32px;
   }
 
   .canvas {
@@ -150,11 +157,8 @@
     transform: none;
   }
 
-  .intro {
-    margin-bottom: 48px;
-  }
-
-  .content {
+  .beats {
     padding-bottom: 48px;
+    pointer-events: auto;
   }
 }

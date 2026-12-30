@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import {
+  AFTER_GAME_STEP_ID,
+  GAME_STEP_ID,
   MAX_DPR,
   MAX_FRAME_SECONDS,
-  PLAY_REWIND_LIMIT,
-  PLAY_WINDOW_END,
-  PLAY_WINDOW_START,
-  READING_LINE,
-  ideaFlightBeatProgress,
+  TOUCH_STEER_RANGE,
   ideaFlightBeats,
 } from './idea-flight.constants';
 import type {
   IdeaFlightApi,
-  IdeaFlightKeyboardInput,
+  IdeaFlightGameStatus,
   IdeaFlightMode,
   IdeaFlightPointer,
   IdeaFlightSceneController,
@@ -21,29 +20,31 @@ import type {
 import { clamp, ramp, sampleStops } from './idea-flight.utils';
 
 import { prefersReducedMotion } from '@/components/common/notch/notch.utils';
+import { useOverlayLock } from '@/components/common/overlay/overlay.hooks';
 
-const STEER_KEYS: Record<string, IdeaFlightKeyboardInput | undefined> = {
+const STEER_KEYS: Record<string, IdeaFlightPointer | undefined> = {
   ArrowUp: { x: 0, y: 1 },
   ArrowDown: { x: 0, y: -1 },
   ArrowLeft: { x: -1, y: 0 },
   ArrowRight: { x: 1, y: 0 },
+  KeyW: { x: 0, y: 1 },
+  KeyS: { x: 0, y: -1 },
+  KeyA: { x: -1, y: 0 },
+  KeyD: { x: 1, y: 0 },
 };
 
 /** Scroll positions, in px from the section top, paired with timeline progress. */
 function measureStops(root: HTMLElement): TimelineStop[] {
-  const viewport = window.innerHeight;
   const { top, height } = root.getBoundingClientRect();
-  const stops: TimelineStop[] = [[0, 0]];
+  const stops: TimelineStop[] = [];
 
-  for (const { id } of ideaFlightBeats) {
+  for (const { id, start } of ideaFlightBeats) {
     const beat = root.querySelector(`#${ id }`);
 
-    if (!beat) continue;
-
-    stops.push([beat.getBoundingClientRect().top - top - viewport * READING_LINE, ideaFlightBeatProgress[id]]);
+    if (beat) stops.push([beat.getBoundingClientRect().top - top, start]);
   }
 
-  stops.push([height - viewport, 1]);
+  stops.push([height - window.innerHeight, 1]);
 
   return stops;
 }
@@ -61,27 +62,40 @@ export function useIdeaFlight(): IdeaFlightApi {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
-  const pointerRef = useRef<IdeaFlightPointer>({ x: 0, y: 0 });
-  const keyboardRef = useRef<IdeaFlightKeyboardInput>({ x: 0, y: 0 });
+  const panelRef = useRef<HTMLDivElement>(null);
+  const playRef = useRef<HTMLButtonElement>(null);
+  const sceneRef = useRef<IdeaFlightSceneController | null>(null);
+  const steeringRef = useRef<IdeaFlightPointer>({ x: 0, y: 0 });
   const isPlayingRef = useRef(false);
-  const peakRef = useRef(0);
   const [mode, setMode] = useState<IdeaFlightMode>('html');
+  const [step, setStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [game, setGame] = useState<IdeaFlightGameStatus | null>(null);
 
   const setPlaying = useCallback((next: boolean) => {
     isPlayingRef.current = next;
-    peakRef.current = 0;
-    pointerRef.current = { x: 0, y: 0 };
-    keyboardRef.current = { x: 0, y: 0 };
+    steeringRef.current = { x: 0, y: 0 };
     setIsPlaying(next);
   }, []);
 
-  const releaseControls = useCallback(() => setPlaying(false), [setPlaying]);
-  const togglePlay = useCallback(() => setPlaying(!isPlayingRef.current), [setPlaying]);
+  const play = useCallback(() => setPlaying(true), [setPlaying]);
+  const exit = useCallback(() => {
+    // The page can only scroll once the lock is gone, and that happens in this render.
+    flushSync(() => setPlaying(false));
 
-  const steer = useCallback((pointer: IdeaFlightPointer) => {
-    pointerRef.current = pointer;
-  }, []);
+    const beat = document.getElementById(GAME_STEP_ID);
+    const box = beat?.getBoundingClientRect();
+
+    // A phone that turned during the game changed the height of everything above.
+    if (box && (box.top > 1 || box.bottom < 1)) beat?.scrollIntoView({ behavior: 'instant' });
+  }, [setPlaying]);
+  const keepReading = useCallback(() => {
+    exit();
+    document.getElementById(AFTER_GAME_STEP_ID)?.scrollIntoView();
+  }, [exit]);
+  const restart = useCallback(() => sceneRef.current?.restartGame(), []);
+
+  useOverlayLock(isPlaying);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -110,28 +124,28 @@ export function useIdeaFlight(): IdeaFlightApi {
       });
     };
 
-    /** Scroll jitter must not end play mode. A real rewind, or leaving the flight, does. */
-    const checkPlay = (progress: number) => {
-      if (!isPlayingRef.current) return;
+    /** Fills the current segment of the stepper as the next step gets closer. */
+    const showStep = (scrolled: number) => {
+      const next = stops.findIndex(([at], index) => index > 0 && at > scrolled + 1);
+      const current = next === -1 ? ideaFlightBeats.length - 1 : next - 1;
+      const filled = ramp(scrolled, stops[current][0], stops[current + 1][0]);
 
-      const hasStarted = peakRef.current > 0;
-      const isInWindow = progress >= PLAY_WINDOW_START && progress <= PLAY_WINDOW_END;
-
-      if (isInWindow) peakRef.current = Math.max(peakRef.current, progress);
-      if (hasStarted && (!isInWindow || progress < peakRef.current - PLAY_REWIND_LIMIT)) setPlaying(false);
+      panelRef.current?.style.setProperty('--stepProgress', filled.toFixed(4));
+      setStep(current);
     };
 
     const tick = (now: number) => {
       const dtSeconds = Math.min((now - previous) / 1000, MAX_FRAME_SECONDS);
-      const progress = clamp(sampleStops(stops, -root.getBoundingClientRect().top, ramp));
+      const scrolled = -root.getBoundingClientRect().top;
 
       previous = now;
-      checkPlay(progress);
+
+      if (!isPlayingRef.current) showStep(scrolled);
+
       scene?.tick(dtSeconds, {
-        progress,
+        progress: clamp(sampleStops(stops, scrolled, ramp)),
         isPlaying: isPlayingRef.current,
-        pointer: pointerRef.current,
-        keyboardInput: keyboardRef.current,
+        steering: steeringRef.current,
       });
       frame = requestAnimationFrame(tick);
     };
@@ -142,7 +156,7 @@ export function useIdeaFlight(): IdeaFlightApi {
     };
 
     const start = () => {
-      if (frame || !scene || !isVisible) return;
+      if (frame || isDisposed || !isVisible) return;
 
       previous = performance.now();
       frame = requestAnimationFrame(tick);
@@ -152,6 +166,7 @@ export function useIdeaFlight(): IdeaFlightApi {
       stop();
       scene?.dispose();
       scene = null;
+      sceneRef.current = null;
     };
 
     const fallBack = () => {
@@ -176,7 +191,6 @@ export function useIdeaFlight(): IdeaFlightApi {
         const next = new IdeaFlightScene();
         const colors = getComputedStyle(root);
 
-        scene = next;
         await next.mount(canvas, {
           palette: {
             background: colors.getPropertyValue('--cBg').trim(),
@@ -186,12 +200,19 @@ export function useIdeaFlight(): IdeaFlightApi {
           },
           onFirstFrame: () => setMode('webgl'),
           onContextLost: fallBack,
+          onGameChange: setGame,
         });
 
-        if (isDisposed) return;
+        // Unmounted, or fell back, while the shaders were compiling.
+        if (isDisposed) {
+          next.dispose();
 
+          return;
+        }
+
+        scene = next;
+        sceneRef.current = next;
         measure();
-        start();
       } catch {
         // No WebGL, or the chunk did not load. The page still has to work.
         if (!isDisposed) fallBack();
@@ -210,9 +231,11 @@ export function useIdeaFlight(): IdeaFlightApi {
       if (motionQuery.matches && !isDisposed) fallBack();
     };
 
+    // The stepper works from the first frame, before the scene has loaded.
+    measure();
     resizeObserver.observe(root);
     resizeObserver.observe(stage);
-    visibilityObserver.observe(root);
+    visibilityObserver.observe(stage);
     motionQuery.addEventListener('change', handleMotionChange);
     void load();
 
@@ -226,69 +249,123 @@ export function useIdeaFlight(): IdeaFlightApi {
   }, [setPlaying]);
 
   useEffect(() => {
-    if (!isPlaying) return undefined;
+    const stage = stageRef.current;
+
+    if (!isPlaying || !stage) return undefined;
 
     const pressed = new Set<string>();
+    const playButton = playRef.current;
+    let touch: PointerEvent | null = null;
 
     const readKeys = () => {
-      const input = { x: 0, y: 0 };
+      const steering = { x: 0, y: 0 };
 
       for (const key of pressed) {
-        input.x += STEER_KEYS[key]?.x ?? 0;
-        input.y += STEER_KEYS[key]?.y ?? 0;
+        steering.x += STEER_KEYS[key]?.x ?? 0;
+        steering.y += STEER_KEYS[key]?.y ?? 0;
       }
 
-      keyboardRef.current = input;
+      steeringRef.current = { x: clamp(steering.x, -1, 1), y: clamp(steering.y, -1, 1) };
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setPlaying(false);
+        exit();
 
         return;
       }
 
-      if (!STEER_KEYS[event.key] || isTyping(event.target)) return;
+      if (!STEER_KEYS[event.code] || event.metaKey || event.ctrlKey || isTyping(event.target)) return;
 
       event.preventDefault();
-      pressed.add(event.key);
+      pressed.add(event.code);
       readKeys();
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
-      pressed.delete(event.key);
-      readKeys();
+      if (pressed.delete(event.code)) readKeys();
     };
 
     const handleBlur = () => {
       pressed.clear();
+      touch = null;
       readKeys();
     };
 
-    // Touch steers from the pad only, so the page can still scroll.
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' || touch) return;
+
+      touch = event;
+      stage.setPointerCapture(event.pointerId);
+    };
+
     const handlePointerMove = (event: PointerEvent) => {
-      const box = stageRef.current?.getBoundingClientRect();
+      // A finger steers from wherever it landed.
+      if (event.pointerType !== 'mouse') {
+        if (event.pointerId !== touch?.pointerId) return;
 
-      if (!box || event.pointerType === 'touch') return;
+        steeringRef.current = {
+          x: clamp((event.clientX - touch.clientX) / TOUCH_STEER_RANGE, -1, 1),
+          y: clamp((touch.clientY - event.clientY) / TOUCH_STEER_RANGE, -1, 1),
+        };
 
-      pointerRef.current = {
-        x: clamp(((event.clientX - box.left) / box.width) * 2 - 1, -1, 1),
-        y: clamp(1 - ((event.clientY - box.top) / box.height) * 2, -1, 1),
+        return;
+      }
+
+      // A nudged desk must not take over from the keyboard.
+      if (pressed.size > 0) return;
+
+      const box = stage.getBoundingClientRect();
+
+      steeringRef.current = {
+        x: clamp(((event.clientX - box.left) / box.width) * 2.4 - 1.2, -1, 1),
+        y: clamp(1.2 - ((event.clientY - box.top) / box.height) * 2.4, -1, 1),
       };
     };
 
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (event.pointerId !== touch?.pointerId) return;
+
+      touch = null;
+      steeringRef.current = { x: 0, y: 0 };
+    };
+
+    document.body.setAttribute('data-flight-session', '');
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     window.addEventListener('blur', handleBlur);
     window.addEventListener('pointermove', handlePointerMove);
+    stage.addEventListener('pointerdown', handlePointerDown);
+    stage.addEventListener('pointerup', handlePointerEnd);
+    stage.addEventListener('pointercancel', handlePointerEnd);
 
     return () => {
+      document.body.removeAttribute('data-flight-session');
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('blur', handleBlur);
       window.removeEventListener('pointermove', handlePointerMove);
+      stage.removeEventListener('pointerdown', handlePointerDown);
+      stage.removeEventListener('pointerup', handlePointerEnd);
+      stage.removeEventListener('pointercancel', handlePointerEnd);
+      playButton?.focus({ preventScroll: true });
     };
-  }, [isPlaying, setPlaying]);
+  }, [exit, isPlaying]);
 
-  return { mode, isPlaying, rootRef, stageRef, canvasRef, logoRef, togglePlay, releaseControls, steer };
+  return {
+    mode,
+    step,
+    isPlaying,
+    game,
+    rootRef,
+    stageRef,
+    canvasRef,
+    logoRef,
+    panelRef,
+    playRef,
+    play,
+    restart,
+    exit,
+    keepReading,
+  };
 }

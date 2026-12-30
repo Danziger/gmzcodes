@@ -4,13 +4,15 @@ import { clsx } from 'clsx';
 import Image from 'next/image';
 
 import { CopyBeat } from './components/copy-beat/copy-beat.component';
-import { FlightControls } from './components/flight-controls/flight-controls.component';
+import { CopyPanel } from './components/copy-panel/copy-panel.component';
+import { FlightHud } from './components/flight-hud/flight-hud.component';
 import {
   ABOUT_SECTION_ID,
+  GAME_STEP_ID,
   IDEA_FLIGHT_SECTION_ID,
+  IDEA_FLIGHT_TITLE_ID,
   ideaFlightAssets,
   ideaFlightBeats,
-  ideaFlightIntro,
   ideaFlightStoryTitle,
 } from './idea-flight.constants';
 import { useIdeaFlight } from './idea-flight.hooks';
@@ -19,25 +21,31 @@ import styles from './idea-flight.module.scss';
 export function IdeaFlight() {
   const {
     mode,
+    step,
     isPlaying,
+    game,
     rootRef,
     stageRef,
     canvasRef,
     logoRef,
-    togglePlay,
-    releaseControls,
-    steer,
+    panelRef,
+    playRef,
+    play,
+    restart,
+    exit,
+    keepReading,
   } = useIdeaFlight();
+  const hasStills = mode === 'stills';
 
   return (
     <section
       ref={rootRef}
-      className={clsx(styles.root, mode === 'stills' && styles.stills)}
+      className={clsx(styles.root, hasStills && styles.stills)}
       id={IDEA_FLIGHT_SECTION_ID}
-      aria-labelledby="idea-flight-title"
+      aria-labelledby={IDEA_FLIGHT_TITLE_ID}
     >
       <div className={styles.track}>
-        <div ref={stageRef} className={styles.stage}>
+        <div ref={stageRef} className={clsx(styles.stage, isPlaying && styles.playing)}>
           <canvas
             ref={canvasRef}
             className={clsx(styles.canvas, mode === 'webgl' && styles.canvasReady)}
@@ -50,31 +58,28 @@ export function IdeaFlight() {
             width={192}
             height={192}
             alt=""
-            priority
           />
-          {isPlaying ? <FlightControls onSteer={steer} onRelease={releaseControls} /> : null}
+          {hasStills ? null : (
+            <div className={styles.column}>
+              <CopyPanel ref={panelRef} step={step} isHidden={isPlaying}>
+                {ideaFlightBeats[step].id === GAME_STEP_ID && mode === 'webgl' ? (
+                  <button ref={playRef} className={styles.play} type="button" onClick={play}>Fly it</button>
+                ) : null}
+              </CopyPanel>
+              <a className={clsx(styles.skip, isPlaying && styles.skipHidden)} href={`#${ ABOUT_SECTION_ID }`}>
+                Skip to CV & About
+              </a>
+            </div>
+          )}
+          {isPlaying && game ? (
+            <FlightHud game={game} onRestart={restart} onKeepReading={keepReading} onExit={exit} />
+          ) : null}
         </div>
       </div>
 
-      <div className={styles.content}>
-        <a className={styles.skip} href={`#${ ABOUT_SECTION_ID }`}>
-          Skip to CV & About
-        </a>
-
-        <h2 className={styles.storyTitle} id="idea-flight-title">{ideaFlightStoryTitle}</h2>
-        <p className={styles.intro}>{ideaFlightIntro}</p>
-
-        {ideaFlightBeats.map((beat) => (
-          <CopyBeat key={beat.id} beat={beat} hasStill={mode === 'stills'}>
-            {beat.id === 'iteration' && mode === 'webgl' ? (
-              <p className={styles.playWrap}>
-                <button className={styles.play} type="button" aria-pressed={isPlaying} onClick={togglePlay}>
-                  {isPlaying ? 'Release controls' : 'Fly it'}
-                </button>
-              </p>
-            ) : null}
-          </CopyBeat>
-        ))}
+      <div className={styles.beats}>
+        {hasStills ? <h2 className={styles.storyTitle} id={IDEA_FLIGHT_TITLE_ID}>{ideaFlightStoryTitle}</h2> : null}
+        {ideaFlightBeats.map((beat) => <CopyBeat key={beat.id} beat={beat} hasStill={hasStills} />)}
       </div>
     </section>
   );

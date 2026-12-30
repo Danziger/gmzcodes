@@ -18,7 +18,8 @@
     "sass": "1.108.2",
     "satori": "0.63.2",
     "sharp": "0.35.5",
-    "three": "0.188.0"
+    "three": "0.188.0",
+    "use-scramble": "2.2.15"
   },
   "devDependencies": {
     "@types/node": "22.20.5",

@@ -1,0 +1,74 @@
+@use '@gmzcodes/styling/mixins/hover';
+@use '../../../../../../../styles/mixins/stage-layout';
+
+.root {
+  margin: 0 0 8px;
+
+  @include stage-layout.roomy {
+    margin: 4px 0 16px;
+  }
+}
+
+.list {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  flex: 1;
+}
+
+// The bar is thin. The padding makes it easy to hit.
+.link {
+  --barHeight: 4px;
+
+  position: relative;
+  display: block;
+  padding: 12px 0;
+
+  &::before,
+  &::after {
+    content: '';
+    display: block;
+    height: var(--barHeight);
+    background: var(--cPrimary);
+    transition: transform 120ms linear;
+  }
+
+  &::before {
+    opacity: 0.2;
+  }
+
+  &::after {
+    margin-top: calc(-1 * var(--barHeight));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @include hover.hover {
+    &:hover::before {
+      opacity: 0.5;
+    }
+  }
+}
+
+.done::after {
+  transform: scaleX(1);
+}
+
+.current::after {
+  background: var(--cSecondary);
+  transform: scaleX(var(--stepProgress, 0));
+  transition: none;
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25;
+}
