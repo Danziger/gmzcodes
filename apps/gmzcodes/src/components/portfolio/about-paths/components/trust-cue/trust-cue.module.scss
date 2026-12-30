@@ -1,0 +1,23 @@
+.root {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--cPrimary);
+  text-decoration: none;
+}
+
+.line {
+  font-family: var(--fontCardo), serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  transform: rotate(-2deg);
+}
+
+.arrow {
+  display: block;
+  width: 48px;
+  height: 72px;
+  margin-left: 24px;
+}

@@ -1,0 +1,95 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.root {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 64px 16px 48px;
+  box-sizing: border-box;
+  scroll-margin-top: 72px;
+
+  @include media-queries.above(xs) {
+    padding: 80px 32px 64px;
+  }
+}
+
+.title {
+  margin: 0 0 16px;
+  font-family: var(--fontCardo), serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
+
+  @include media-queries.above(xs) {
+    font-size: 40px;
+  }
+}
+
+.bio {
+  margin: 0 0 40px;
+  max-width: 38em;
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--cTextOnBg);
+}
+
+.paths {
+  display: grid;
+  gap: 40px;
+
+  @include media-queries.above(xs) {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px 32px;
+  }
+}
+
+.path {
+  min-width: 0;
+}
+
+.pathTitle {
+  margin: 0 0 12px;
+  font-family: var(--fontCardo), serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
+}
+
+.pathBody {
+  margin: 0 0 12px;
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--cTextOnBg);
+}
+
+.quotes {
+  display: grid;
+  gap: 20px;
+}
+
+.more {
+  margin: 16px 0 0;
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 16px;
+}
+
+.writeLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.quiet {
+  margin: 48px 0 0;
+  color: var(--cTextOnBg);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+}

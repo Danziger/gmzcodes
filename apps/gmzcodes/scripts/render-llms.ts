@@ -11,6 +11,8 @@ const llms = `# GMZcodes
 
 ${ profileDescription }
 
+The home page walks from idea to delivery: a first pixel version of the mark, the constraints and craft that follow, assembly, flight, and landing. After that, the about section links the CV, references, writing, and the companies that already trusted the work.
+
 ## Pages
 
 - Home: ${ profile.siteUrl }/

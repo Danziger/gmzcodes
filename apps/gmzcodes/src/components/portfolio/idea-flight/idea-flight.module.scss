@@ -1,0 +1,160 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+
+.root {
+  position: relative;
+  background: var(--cBg);
+}
+
+// The stage spans the whole section, behind copy that scrolls normally.
+.track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--fontCardo), serif;
+  visibility: hidden;
+}
+
+.canvasReady {
+  visibility: visible;
+}
+
+// The scene measures this box and draws its first frame exactly over it.
+.pixelLogo {
+  display: block;
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+  transform: translateY(8svh);
+
+  @include media-queries.above(xs) {
+    width: 192px;
+    height: 192px;
+  }
+}
+
+.pixelLogoReplaced {
+  visibility: hidden;
+}
+
+.content {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px 20vh;
+  box-sizing: border-box;
+  pointer-events: none;
+
+  @include media-queries.above(xs) {
+    padding: 0 32px 20vh;
+  }
+
+  a,
+  button,
+  p,
+  h2,
+  h3 {
+    pointer-events: auto;
+  }
+}
+
+.skip {
+  display: block;
+  width: fit-content;
+  margin: 24px 0 16px auto;
+  color: var(--cTextOnBg);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 14px;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.storyTitle {
+  margin: 0 0 12px;
+  max-width: 28em;
+  font-family: var(--fontCardo), serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
+
+  @include media-queries.above(xs) {
+    font-size: 40px;
+  }
+}
+
+.intro {
+  margin: 0 0 12vh;
+  max-width: 28em;
+  padding: 8px 0;
+  background: color-mix(in srgb, var(--cBg) 88%, transparent);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--cTextOnBg);
+}
+
+.playWrap {
+  margin: 16px 0 0;
+}
+
+.play {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--cPrimary);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 18px;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: var(--cSecondary);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+// Reduced motion, no WebGL, and a lost context all end here: a plain document.
+.stills {
+  .track {
+    position: static;
+  }
+
+  .stage {
+    position: static;
+    height: auto;
+    padding: 96px 0 0;
+  }
+
+  .canvas {
+    display: none;
+  }
+
+  .pixelLogo {
+    transform: none;
+  }
+
+  .intro {
+    margin-bottom: 48px;
+  }
+
+  .content {
+    padding-bottom: 48px;
+  }
+}

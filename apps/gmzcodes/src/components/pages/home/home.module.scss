@@ -6,6 +6,11 @@
   scroll-margin-top: 64px;
 }
 
+.marquee {
+  margin-top: 0;
+  scroll-margin-top: 72px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :global(html) {
     scroll-behavior: auto;

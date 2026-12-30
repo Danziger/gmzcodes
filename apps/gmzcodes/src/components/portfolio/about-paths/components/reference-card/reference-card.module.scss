@@ -1,0 +1,28 @@
+.root {
+  margin: 0;
+}
+
+.quote {
+  margin: 0 0 8px;
+  color: var(--cTextOnBg);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.quote p {
+  margin: 0;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.role {
+  color: var(--cTextOnBg);
+}

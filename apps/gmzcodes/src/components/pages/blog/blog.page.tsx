@@ -15,6 +15,13 @@ export function BlogPage() {
       <div className={styles.body}>
         <ul className={styles.list}>
           <li className={styles.listItem}>
+            <Link href="/blog/stack">How I pick a stack</Link>
+            <p>
+              Most products I ship start from the same place: TypeScript end to end, a React UI,
+              and a backend I can still reason about on a Friday afternoon.
+            </p>
+          </li>
+          <li className={styles.listItem}>
             <Link href="/blog/hello">Hello</Link>
             <time dateTime="2026-07-05">7/5/2026</time>
             <p>Welcome to the GMZcodes blog.</p>
