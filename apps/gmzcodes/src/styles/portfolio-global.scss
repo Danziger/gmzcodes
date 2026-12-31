@@ -14,6 +14,7 @@
 html {
   background: var(--cBg);
   color: var(--cTextOnBg);
+  scroll-behavior: smooth;
 }
 
 html[data-overlay-open] {
