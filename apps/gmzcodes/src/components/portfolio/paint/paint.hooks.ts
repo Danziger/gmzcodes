@@ -210,7 +210,7 @@ export function usePaintInput({
     function handleMove(event: MouseEvent | TouchEvent) {
       const jsPaint = currentCanvas();
 
-      if (!jsPaint || keysIntervalID) return;
+      if (!root || !jsPaint || keysIntervalID) return;
 
       const point = eventPoint(event);
 

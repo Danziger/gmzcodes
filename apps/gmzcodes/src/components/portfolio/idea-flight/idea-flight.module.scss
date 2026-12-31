@@ -1,0 +1,164 @@
+@use '@gmzcodes/styling/mixins/media-queries';
+@use '../../../styles/mixins/stage-layout';
+
+.root {
+  position: relative;
+  background: var(--cBg);
+}
+
+// The stage stays on screen for the whole section. The steps give the section its height.
+.track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--fontCardo), serif;
+  visibility: hidden;
+}
+
+.canvasReady {
+  visibility: visible;
+}
+
+// The game takes the whole screen, and stays there when a phone turns and the
+// section changes height. Fingers steer, so they must not scroll.
+.playing {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  height: auto;
+  cursor: crosshair;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+// The scene measures this box and keeps the plane where it is: in the middle of
+// the space the copy leaves. The offset is half of what the copy takes.
+.pixelLogo {
+  display: block;
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+  transform: translateY(144px);
+
+  @include stage-layout.beside {
+    width: 192px;
+    height: 192px;
+    transform: translate(232px, 4svh);
+  }
+}
+
+.pixelLogoReplaced {
+  visibility: hidden;
+}
+
+.column {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 64px;
+
+  @include stage-layout.beside {
+    justify-content: center;
+    padding: 64px 0 0 16px;
+  }
+}
+
+.skip {
+  position: absolute;
+  bottom: 24px;
+  left: 16px;
+  color: var(--cTextOnBg);
+  background: color-mix(in srgb, var(--cBg) 92%, transparent);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 14px;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  pointer-events: auto;
+
+  @include stage-layout.beside {
+    left: 32px;
+  }
+}
+
+.skipHidden {
+  visibility: hidden;
+}
+
+.play {
+  padding: 12px 20px 8px;
+  border: 0;
+  background: var(--cPrimary);
+  color: var(--cTextOnPrimary);
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.beats {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px 100svh;
+  box-sizing: border-box;
+  pointer-events: none;
+
+  @include media-queries.above(xs) {
+    padding: 0 32px 100svh;
+  }
+}
+
+.storyTitle {
+  margin: 0 0 32px;
+  font-family: var(--fontCardo), serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
+}
+
+// Reduced motion, no WebGL, and a lost context all end here: a plain document.
+.stills {
+  .track {
+    position: static;
+  }
+
+  .stage {
+    position: static;
+    height: auto;
+    padding: 96px 0 32px;
+  }
+
+  .canvas {
+    display: none;
+  }
+
+  .pixelLogo {
+    transform: none;
+  }
+
+  .beats {
+    padding-bottom: 48px;
+    pointer-events: auto;
+  }
+}

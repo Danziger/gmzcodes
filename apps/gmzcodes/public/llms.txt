@@ -7,6 +7,8 @@
 
 Dani Gámez Franco - Staff Software Engineer · Web3, DeFi & Wallet Infra Systems. Software engineer & architect with 10+ years shipping web products. I build secure Web3 and finance products, agentic systems that maintain control and data privacy, and rich interactive interfaces that convert.
 
+The home page walks from idea to delivery: a first pixel version of the mark, the constraints and craft that follow, assembly, flight, and landing. After that, the about section links the CV, references, writing, and the companies that already trusted the work.
+
 ## Pages
 
 - Home: https://gmzcodes.com/

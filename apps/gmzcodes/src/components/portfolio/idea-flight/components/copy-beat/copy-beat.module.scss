@@ -1,0 +1,34 @@
+.root {
+  position: relative;
+  height: var(--beatLength);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-family: var(--fontCardo), serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
+}
+
+.body {
+  margin: 0;
+  max-width: 28em;
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--cTextOnBg);
+}
+
+.still {
+  display: block;
+  width: 100%;
+  max-width: 28em;
+  height: auto;
+}
+
+.compact {
+  height: auto;
+  margin-bottom: 40px;
+}

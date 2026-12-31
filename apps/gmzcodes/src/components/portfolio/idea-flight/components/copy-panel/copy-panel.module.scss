@@ -1,0 +1,78 @@
+@use '../../../../../styles/mixins/stage-layout';
+
+// A strip under the nav, or a box at the left edge when there is room beside the plane.
+.root {
+  width: 100%;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--cBg) 92%, transparent);
+  color: var(--cTextOnBg);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  pointer-events: auto;
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+    filter 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  @include stage-layout.beside {
+    width: 448px;
+  }
+
+  @include stage-layout.roomy {
+    padding: 16px;
+    font-size: 18px;
+  }
+}
+
+.hidden {
+  opacity: 0;
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.story {
+  margin: 0;
+  font-family: var(--fontCardo), serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
+
+  @include stage-layout.roomy {
+    font-size: 40px;
+  }
+}
+
+.copy {
+  min-height: 116px;
+
+  // The box is centred, so a fixed height keeps the stepper still.
+  @include stage-layout.roomy {
+    min-height: 144px;
+  }
+}
+
+.title {
+  margin: 0 0 4px;
+  font-family: var(--fontCardo), serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--cPrimary);
+
+  @include stage-layout.roomy {
+    margin-bottom: 8px;
+    font-size: 28px;
+  }
+}
+
+.body {
+  margin: 0;
+}
+
+.action {
+  @include stage-layout.beside {
+    min-height: 40px;
+  }
+}

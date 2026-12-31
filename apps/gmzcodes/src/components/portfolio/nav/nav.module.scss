@@ -73,6 +73,13 @@
     opacity 180ms cubic-bezier(0.2, 0, 0, 1),
     transform 180ms cubic-bezier(0.2, 0, 0, 1),
     filter 180ms cubic-bezier(0.2, 0, 0, 1);
+
+  // The flight game keeps the nav. Its Esc button needs the right end when there is no room beside it.
+  @include media-queries.below(lg) {
+    :global(body[data-flight-session]) & > :is(ul, button) {
+      visibility: hidden;
+    }
+  }
 }
 
 .menuOpen {

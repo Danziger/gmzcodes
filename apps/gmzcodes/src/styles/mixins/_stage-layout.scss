@@ -1,0 +1,13 @@
+// Room for the copy beside the plane. Without it, the copy goes on top.
+@mixin beside {
+  @media (width >= 905px), (width >= 720px) and (orientation: landscape) {
+    @content;
+  }
+}
+
+// Beside the plane, and tall enough for full-size type. A phone held sideways is not.
+@mixin roomy {
+  @media (width >= 905px) and (height >= 560px) {
+    @content;
+  }
+}
