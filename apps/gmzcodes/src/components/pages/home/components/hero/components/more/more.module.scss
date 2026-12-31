@@ -1,0 +1,76 @@
+@use '@gmzcodes/styling/mixins/hover';
+
+.root {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--cPrimary);
+  font-family: var(--fontJosefin), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.arrow {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+  animation: more-bounce 1.2s ease-in-out infinite;
+}
+
+.up .arrow {
+  transform: rotate(-135deg);
+  animation-name: more-bounce-up;
+}
+
+.label {
+  line-height: 1;
+}
+
+@include hover.hover {
+  .root:hover {
+    color: var(--cSecondary);
+  }
+}
+
+@keyframes more-bounce {
+  0%,
+  100% {
+    transform: rotate(45deg) translate(0, 0);
+  }
+
+  50% {
+    transform: rotate(45deg) translate(3px, 3px);
+  }
+}
+
+@keyframes more-bounce-up {
+  0%,
+  100% {
+    transform: rotate(-135deg) translate(0, 0);
+  }
+
+  50% {
+    transform: rotate(-135deg) translate(3px, 3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    animation: none;
+  }
+}

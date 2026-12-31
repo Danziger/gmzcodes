@@ -1,27 +1,10 @@
-export const COLOR_TO_FREQ: Record<string, number> = {
-  '#FFFFFF': 130,
-  '#FFF': 130,
-  '#FFFF00': 140,
-  '#FF00FF': 150,
-  '#0000FF': 160,
-  '#000000': 170,
-  '#000': 170,
-};
+export const JS_PAINT_BACKGROUND = '#FFFFFF';
 
-export const FILENAMES = [
-  'masterpiece',
-  'art',
-  'professional-painting',
-  'artwork',
-];
+export const JS_PAINT_UNIT = 8;
 
-export const FILENAME_ADJECTIVES = [
-  '-such-wow',
-  '-much-wow',
-  '-so-great',
-  '-so-good',
-  '-tis-great',
-  '-tis-good',
-  '-very-want',
-  '',
+export const JS_PAINT_DEFAULT_COLOR = '#000000';
+
+export const MAGIC_DRAWINGS = [
+  'drawings/monkey-by-daniel-sheldon-compressed.png',
+  'drawings/superhero-by-daniel-sheldon-compressed.png',
 ];
